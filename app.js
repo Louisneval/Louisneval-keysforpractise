@@ -615,6 +615,24 @@
     ).join('');
   };
 
+  /* ---- language icons ---- */
+
+  /** Which icon a lesson gets: its language, taken from the lesson id or the file name. */
+  const iconKeyOf = ({ id, mode, file }) => {
+    if (mode === 'term') return id.replace(/^t-/, '');
+    if (mode === 'sql') return 'sql';
+    if (mode === 'code') return id.replace(/^c-/, '');
+    if (id === 'v-drill') return 'keys';
+    const extension = file?.split('.').pop();
+    return { cs: 'cs', html: 'html', css: 'css' }[extension] ?? 'keys';
+  };
+
+  const renderIcon = (lesson) => {
+    const icon = LANGUAGE_ICONS[iconKeyOf(lesson)] ?? LANGUAGE_ICONS.keys;
+    const style = `--ico-bg:${icon.color};--ico-ink:${icon.ink ?? '#fff'}`;
+    return `<span class="ico" style="${style}" data-len="${icon.text.length}" aria-hidden="true">${escapeHtml(icon.text)}</span>`;
+  };
+
   const renderSidebar = () => {
     const current = state.session?.lesson.id;
     const note = state.mode === 'vs' && isMac() ? `<div class="platnote">${TEXT.macNote}</div>` : '';
@@ -623,7 +641,7 @@
         const best = bestResults[bestKey(lesson)];
         const record = best ? `<small>${TEXT.best}: ${best.speed} WPM · ${formatTime(best.seconds)}</small>` : '';
         return `<button type="button" class="lesson" data-lesson="${lesson.id}"${lesson.id === current ? ' aria-current="true"' : ''}>
-          <b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${record}</button>`;
+          ${renderIcon(lesson)}<b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${record}</button>`;
       })
       .join('');
     $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${note}${buttons}`;
@@ -943,7 +961,7 @@
 
     $('#stage').innerHTML = `
       <div class="head">
-        <div><h2>${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.how)}</p></div>
+        <div><h2>${renderIcon(lesson)}${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.how)}</p></div>
         <div class="ctl">${keysToggle}${skipButton}<button type="button" data-action="restart">${TEXT.restart}</button></div>
       </div>
       <div class="stats" id="stats">${renderStats(session)}</div>

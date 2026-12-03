@@ -790,3 +790,25 @@ const EDITOR_LESSONS = [
     ],
   },
 ];
+
+/**
+ * Small badge icons for the lesson list: a short label on a coloured tile.
+ * They are original badges, not official logos. `ink` is the text colour.
+ */
+const LANGUAGE_ICONS = {
+  py: { text: 'Py', color: '#3f7cb8' },
+  js: { text: 'JS', color: '#e8b923', ink: '#1d1d1d' },
+  c: { text: 'C', color: '#5a6fd0' },
+  cpp: { text: 'C++', color: '#7a5fd0' },
+  java: { text: 'Jv', color: '#d9703c' },
+  go: { text: 'Go', color: '#2fb0c4' },
+  rust: { text: 'Rs', color: '#c0562f' },
+  cs: { text: 'C#', color: '#8352c9' },
+  git: { text: 'Git', color: '#e0533d' },
+  pip: { text: 'pip', color: '#4a9360' },
+  npm: { text: 'npm', color: '#c53a32' },
+  sql: { text: 'SQL', color: '#3a90a6' },
+  html: { text: '</>', color: '#e2662f' },
+  css: { text: '{ }', color: '#3d82dc' },
+  keys: { text: 'Key', color: '#6b7390' },
+};
