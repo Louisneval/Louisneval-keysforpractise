@@ -9,7 +9,7 @@
  *   1.8 - 2.9   boot lines are typed: Initializing, Loading, Preparing, Ready
  *   2.9 - 3.75  glitch streaks, the intro fades, the page blurs in
  *
- * Click or press any key to skip. Runs once per page load.
+ * Click or press any key to skip, or tick "Skip intro" to turn it off for good.
  * Loaded before app.js so that its key listener can swallow the skip key.
  */
 'use strict';
@@ -24,6 +24,13 @@
 
   const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) return;
+
+  // The "Skip intro" checkbox in the page header saves this flag (see app.js).
+  try {
+    if (localStorage.getItem('kk-skip-intro') === 'true') return;
+  } catch {
+    /* Storage can be blocked: just play the intro. */
+  }
 
   /* ------------------------------------------------------------------ helpers */
 

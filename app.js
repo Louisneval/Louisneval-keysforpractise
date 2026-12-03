@@ -603,7 +603,14 @@
 
   /* ---- page chrome ---- */
 
+  /** The "Skip intro" checkbox in the header. intro.js reads the same saved flag. */
+  const skipIntro = {
+    isOn: () => storage.read('kk-skip-intro', false) === true,
+    set: (value) => storage.write('kk-skip-intro', value),
+  };
+
   const renderChrome = () => {
+    $('#skip-intro').checked = skipIntro.isOn();
     $('#sub').textContent = TEXT.subtitle;
     $('#coarse').textContent = TEXT.coarse;
     $('#foot').textContent = isMac() ? TEXT.footerMac : TEXT.footerWin;
@@ -1024,6 +1031,10 @@
   });
 
   document.addEventListener('change', (event) => {
+    if (event.target.id === 'skip-intro') {
+      skipIntro.set(event.target.checked);
+      return;
+    }
     if (event.target.id !== 'show-keys') return;
     state.showKeys = event.target.checked;
     if (state.session) enterStep(state.session);

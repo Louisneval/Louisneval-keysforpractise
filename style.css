@@ -37,6 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .brand p{margin:4px 0 0;color:var(--muted)}
 .right{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:6px;font:500 .8rem var(--mono);color:var(--muted);cursor:pointer;user-select:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;background:transparent;padding:5px 12px;font:500 .85rem var(--mono)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
