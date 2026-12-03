@@ -167,5 +167,11 @@ kbd.mask{border-style:dashed;color:var(--muted)}
 .ico[data-len="3"]{font-size:.62rem}
 .head h2 .ico{width:26px;height:26px;margin-right:10px;vertical-align:-5px;font-size:.66rem}
 .head h2 .ico[data-len="3"]{font-size:.55rem}
-.ico.has-logo{background:#fff;box-shadow:inset 0 0 0 1px rgba(20,28,50,.12)}
-.ico img{width:72%;height:72%;object-fit:contain;display:block}
+.ico.has-logo{width:38px;height:38px;background:none;box-shadow:none}
+.ico img{width:100%;height:100%;object-fit:contain;display:block}
+.head h2 .ico.has-logo{width:36px;height:36px;margin-right:12px;vertical-align:-9px}
+/* the Rust logo is black: flip it to white on dark themes */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .ico[data-icon="rust"] img{filter:invert(1)}
+}
+:root[data-theme="dark"] .ico[data-icon="rust"] img{filter:invert(1)}

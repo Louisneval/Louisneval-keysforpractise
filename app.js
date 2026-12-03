@@ -629,8 +629,9 @@
 
   /** An icon tile: the official logo when there is one, otherwise a coloured badge. */
   const renderIcon = (lesson) => {
-    const icon = LANGUAGE_ICONS[iconKeyOf(lesson)] ?? LANGUAGE_ICONS.keys;
-    const attributes = `style="--ico-bg:${icon.color};--ico-ink:${icon.ink ?? '#fff'}" data-len="${icon.text.length}" data-text="${escapeHtml(icon.text)}" aria-hidden="true"`;
+    const key = iconKeyOf(lesson);
+    const icon = LANGUAGE_ICONS[key] ?? LANGUAGE_ICONS.keys;
+    const attributes = `data-icon="${key}" style="--ico-bg:${icon.color};--ico-ink:${icon.ink ?? '#fff'}" data-len="${icon.text.length}" data-text="${escapeHtml(icon.text)}" aria-hidden="true"`;
     if (icon.logo) return `<span class="ico has-logo" ${attributes}><img src="${LOGO_BASE}${icon.logo}" alt=""></span>`;
     return `<span class="ico" ${attributes}>${escapeHtml(icon.text)}</span>`;
   };
