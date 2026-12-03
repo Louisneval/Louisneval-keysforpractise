@@ -188,3 +188,9 @@ kbd.mask{border-style:dashed;color:var(--muted)}
 
 /* Typing view: show every character as typed. Font ligatures would merge "<=" into one symbol. */
 .c,.term .body,.nano-text,.vs-ed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* program output on the results screen */
+.out{display:flex;flex-direction:column;gap:8px}
+.out .outp{margin:0;white-space:pre}
+.out .pv.demo{padding:6px 0}
+.demo-btn{font:500 .95rem system-ui,sans-serif;padding:7px 16px;border-radius:6px;border:1px solid #b9c1d2;background:#eef1f7;color:#131a28;cursor:default}

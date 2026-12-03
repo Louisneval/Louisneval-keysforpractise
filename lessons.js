@@ -792,6 +792,48 @@ const EDITOR_LESSONS = [
 ];
 
 /**
+ * What each code snippet prints, shown on the results screen after the lesson.
+ * The output is written by hand (nothing is run), so keep it in step with the code.
+ *
+ *   command  the command that would run the program (optional)
+ *   label    title of the output window (default "Output")
+ *   text     the printed text
+ *   preview  a small piece of HTML to show instead of text (optional)
+ *   note     one line of explanation under the window (optional)
+ */
+const SNIPPET_OUTPUTS = {
+  'c-py': { command: 'python fib.py', text: '[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]' },
+  'c-js': {
+    label: 'What it returns',
+    text: 'getUser(1)  ->  a Promise\n  resolves to the user object\n  throws Error("Not found") when the server says no',
+    note: 'This is a function, so nothing prints until you call it.',
+  },
+  'c-cs': {
+    label: 'Value of result',
+    text: 'result = ["OLEG"]',
+    note: 'Only "Oleg" is longer than 3 letters, so "Ann" and "Ira" are filtered out.',
+  },
+  'c-java': { command: 'java Main', text: 'i = 1\ni = 2\ni = 3\ni = 4\ni = 5' },
+  'c-cpp': { command: './main', text: '3\n1\n2' },
+  'c-go': {
+    command: 'go run main.go',
+    text: 'a=1\nb=2',
+    note: 'Go visits map keys in random order, so these two lines may swap.',
+  },
+  'c-rust': { command: 'cargo run', text: 'sum = 55', note: '1 + 4 + 9 + 16 + 25 = 55' },
+  'c-sql': {
+    label: 'Sample result',
+    text: 'name | orders\n-----+-------\nOleg |      3\nAnn  |      2',
+    note: 'Example data: only users with more than one order, the most orders first.',
+  },
+  'c-html': {
+    label: 'Rendered in the browser',
+    preview: '<button type="button" class="demo-btn">Save</button>',
+    note: 'save() and app.js are not part of this page, so the button does nothing here.',
+  },
+};
+
+/**
  * Icons for the lesson list.
  *
  * `logo` is the path of the official logo in the open-source "devicon" set.

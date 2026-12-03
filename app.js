@@ -207,6 +207,7 @@
     title,
     tag,
     lang: id.replace(/^c-/, ''),
+    output: SNIPPET_OUTPUTS[id],
     how: TEXT.howCode,
     items: [
       {
@@ -939,6 +940,20 @@
 
   /* ---- results screen ---- */
 
+  /** What the finished program prints (code lessons only). The text is written by hand, see SNIPPET_OUTPUTS. */
+  const renderOutput = (lesson) => {
+    const out = lesson.output;
+    if (!out) return '';
+    const prompt = isMac() ? '$ ' : '> ';
+    const command = out.command ? `<span class="pr">${prompt}</span>${escapeHtml(out.command)}\n` : '';
+    const body = out.preview ? `<div class="pv demo">${out.preview}</div>` : `${command}<div class="outp">${escapeHtml(out.text)}</div>`;
+    const note = out.note ? `<div class="dnote">${escapeHtml(out.note)}</div>` : '';
+    return `<div class="out">
+      <div class="term mini"><div class="bar"><i></i><i></i><i></i><span>${escapeHtml(out.label ?? TEXT.output)}</span></div>
+      <div class="body">${body}</div></div>${note}
+    </div>`;
+  };
+
   const renderResults = (session) => {
     const stats = calculateStats(session);
     const isDrill = session.lesson.kind === 'drill';
@@ -960,6 +975,7 @@
         <div class="tile"><span>${TEXT.errors}</span><b>${stats.errors}</b></div>
       </div>
       <div class="dnote">${stats.accuracy < 95 ? TEXT.lowAccuracy : TEXT.goodAccuracy}</div>
+      ${renderOutput(session.lesson)}
       ${slowest}
       <div class="actions">
         <button type="button" class="btn main" data-action="restart">${TEXT.restart}</button>
