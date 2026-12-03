@@ -627,11 +627,25 @@
     return { cs: 'cs', html: 'html', css: 'css' }[extension] ?? 'keys';
   };
 
+  /** An icon tile: the official logo when there is one, otherwise a coloured badge. */
   const renderIcon = (lesson) => {
     const icon = LANGUAGE_ICONS[iconKeyOf(lesson)] ?? LANGUAGE_ICONS.keys;
-    const style = `--ico-bg:${icon.color};--ico-ink:${icon.ink ?? '#fff'}`;
-    return `<span class="ico" style="${style}" data-len="${icon.text.length}" aria-hidden="true">${escapeHtml(icon.text)}</span>`;
+    const attributes = `style="--ico-bg:${icon.color};--ico-ink:${icon.ink ?? '#fff'}" data-len="${icon.text.length}" data-text="${escapeHtml(icon.text)}" aria-hidden="true"`;
+    if (icon.logo) return `<span class="ico has-logo" ${attributes}><img src="${LOGO_BASE}${icon.logo}" alt=""></span>`;
+    return `<span class="ico" ${attributes}>${escapeHtml(icon.text)}</span>`;
   };
+
+  /** If a logo cannot be loaded (offline, blocked), the tile falls back to its badge. */
+  document.addEventListener(
+    'error',
+    ({ target }) => {
+      const tile = target.matches?.('.ico img') ? target.parentElement : null;
+      if (!tile) return;
+      tile.classList.remove('has-logo');
+      tile.textContent = tile.dataset.text;
+    },
+    true,
+  );
 
   const renderSidebar = () => {
     const current = state.session?.lesson.id;

@@ -167,3 +167,5 @@ kbd.mask{border-style:dashed;color:var(--muted)}
 .ico[data-len="3"]{font-size:.62rem}
 .head h2 .ico{width:26px;height:26px;margin-right:10px;vertical-align:-5px;font-size:.66rem}
 .head h2 .ico[data-len="3"]{font-size:.55rem}
+.ico.has-logo{background:#fff;box-shadow:inset 0 0 0 1px rgba(20,28,50,.12)}
+.ico img{width:72%;height:72%;object-fit:contain;display:block}

@@ -792,23 +792,32 @@ const EDITOR_LESSONS = [
 ];
 
 /**
- * Small badge icons for the lesson list: a short label on a coloured tile.
- * They are original badges, not official logos. `ink` is the text colour.
+ * Icons for the lesson list.
+ *
+ * `logo` is the path of the official logo in the open-source "devicon" set.
+ * The page loads it from a CDN (see LOGO_BASE). The logos belong to their
+ * owners and are only linked here, not copied into this project.
+ *
+ * `text` and `color` describe a plain badge. It is the fallback: shown for
+ * languages without a logo, and whenever a logo fails to load.
+ * `ink` is the badge text colour.
  */
+const LOGO_BASE = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
+
 const LANGUAGE_ICONS = {
-  py: { text: 'Py', color: '#3f7cb8' },
-  js: { text: 'JS', color: '#e8b923', ink: '#1d1d1d' },
-  c: { text: 'C', color: '#5a6fd0' },
-  cpp: { text: 'C++', color: '#7a5fd0' },
-  java: { text: 'Jv', color: '#d9703c' },
-  go: { text: 'Go', color: '#2fb0c4' },
-  rust: { text: 'Rs', color: '#c0562f' },
-  cs: { text: 'C#', color: '#8352c9' },
-  git: { text: 'Git', color: '#e0533d' },
+  py: { text: 'Py', color: '#3f7cb8', logo: 'python/python-original.svg' },
+  js: { text: 'JS', color: '#e8b923', ink: '#1d1d1d', logo: 'javascript/javascript-original.svg' },
+  c: { text: 'C', color: '#5a6fd0', logo: 'c/c-original.svg' },
+  cpp: { text: 'C++', color: '#7a5fd0', logo: 'cplusplus/cplusplus-original.svg' },
+  java: { text: 'Jv', color: '#d9703c', logo: 'java/java-original.svg' },
+  go: { text: 'Go', color: '#2fb0c4', logo: 'go/go-original.svg' },
+  rust: { text: 'Rs', color: '#c0562f', logo: 'rust/rust-original.svg' },
+  cs: { text: 'C#', color: '#8352c9', logo: 'csharp/csharp-original.svg' },
+  git: { text: 'Git', color: '#e0533d', logo: 'git/git-original.svg' },
   pip: { text: 'pip', color: '#4a9360' },
-  npm: { text: 'npm', color: '#c53a32' },
+  npm: { text: 'npm', color: '#c53a32', logo: 'npm/npm-original-wordmark.svg' },
   sql: { text: 'SQL', color: '#3a90a6' },
-  html: { text: '</>', color: '#e2662f' },
-  css: { text: '{ }', color: '#3d82dc' },
+  html: { text: '</>', color: '#e2662f', logo: 'html5/html5-original.svg' },
+  css: { text: '{ }', color: '#3d82dc', logo: 'css3/css3-original.svg' },
   keys: { text: 'Key', color: '#6b7390' },
 };
