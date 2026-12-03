@@ -196,12 +196,17 @@
      5. Lessons and sessions
      ========================================================================== */
 
+  /** Which language the code of a lesson is written in, for syntax colours (see highlight.js). */
+  const TERMINAL_FILE_LANGUAGE = { py: 'py', js: 'js', c: 'c', cpp: 'cpp', java: 'java', go: 'go', npm: 'js' };
+  const EDITOR_FILE_LANGUAGE = { cs: 'cs', html: 'html', css: 'css' };
+
   const toCodeLesson = ({ id, title, tag, lines }) => ({
     id,
     mode: 'code',
     kind: 'code',
     title,
     tag,
+    lang: id.replace(/^c-/, ''),
     how: TEXT.howCode,
     items: [
       {
@@ -216,14 +221,18 @@
 
   const LESSONS = [
     ...TERMINAL_LESSONS.map(({ id, title, tag, steps }) => ({
-      id: `t-${id}`, mode: 'term', kind: 'term', title, tag, how: TEXT.howTerminal, items: steps,
+      id: `t-${id}`, mode: 'term', kind: 'term', title, tag, how: TEXT.howTerminal, items: steps, lang: TERMINAL_FILE_LANGUAGE[id],
     })),
     ...SQL_LESSONS.map(({ id, title, tag, steps }) => ({
-      id: `q-${id}`, mode: 'sql', kind: 'sql', title, tag, how: TEXT.howSql, items: steps,
+      id: `q-${id}`, mode: 'sql', kind: 'sql', title, tag, how: TEXT.howSql, items: steps, lang: 'sql',
     })),
     { id: 'v-drill', mode: 'vs', kind: 'drill', title: 'Shortcut drill', tag: String(DRILL_LENGTH), how: TEXT.howDrill },
     ...EDITOR_LESSONS.map((lesson) => ({
-      ...lesson, mode: 'vs', kind: 'vs', how: lesson.view ? TEXT.howEmmet : TEXT.howEditor,
+      ...lesson,
+      mode: 'vs',
+      kind: 'vs',
+      how: lesson.view ? TEXT.howEmmet : TEXT.howEditor,
+      lang: EDITOR_FILE_LANGUAGE[lesson.file.split('.').pop()],
     })),
     ...CODE_SNIPPETS.map(toCodeLesson),
   ];
@@ -671,7 +680,12 @@
 
   /* ---- text that is being typed: green = right, red = wrong, amber block = next ---- */
 
-  const renderTyped = (target, typed, indents) => {
+  /**
+   * Draws the text to type. `language` (optional) switches on syntax colours:
+   * typed characters take the colour of their token, mistakes stay red.
+   */
+  const renderTyped = (target, typed, indents, language) => {
+    const kinds = language ? Highlight.tokenize(target, language) : null;
     const indentSpan = (line) => (indents?.[line] ? `<span class="ind" style="width:${indents[line]}ch"></span>` : '');
     let html = indentSpan(0);
     let line = 0;
@@ -694,7 +708,10 @@
         line += 1;
         html += indentSpan(line);
       } else {
-        html += `<span class="c ${cls}">${escapeHtml(char)}</span>`;
+        // Wrong characters stay red and the next character keeps its amber block.
+        const coloured = kinds && cls !== 'bad' && cls !== 'pend cur';
+        const token = coloured ? ` t-${kinds[i] || 'plain'}` : '';
+        html += `<span class="c ${cls}${token}">${escapeHtml(char)}</span>`;
       }
     }
     if (typed.length >= target.length) html += '<span class="c cur"> </span>';
@@ -749,7 +766,7 @@
         return `<span class="ln"><span class="pr">${escapeHtml(prompt)}</span>${escapeHtml(text)}</span>${result}`;
       })
       .join('');
-    const currentLine = `<span class="ln"><span class="pr">${escapeHtml(promptOf(session))}</span>${renderTyped(item.text, session.typed, null)}</span>`;
+    const currentLine = `<span class="ln"><span class="pr">${escapeHtml(promptOf(session))}</span>${renderTyped(item.text, session.typed, null, isSql ? 'sql' : undefined)}</span>`;
 
     let title = TEXT.terminal;
     if (isSql) title = 'sqlite3 shop.db';
@@ -794,7 +811,7 @@
   const renderNano = (session, item) => {
     const { nano } = session;
     const body = item.kind === 'type' && item.nano
-      ? `${escapeHtml(nano.text)}${renderTyped(item.text, session.typed, null)}`
+      ? `${escapeHtml(nano.text)}${renderTyped(item.text, session.typed, null, session.lesson.lang)}`
       : `${escapeHtml(nano.text)}<span class="c cur"> </span>`;
     let status = nano.message;
     if (nano.asking) status = TEXT.nanoAsk;
@@ -819,7 +836,7 @@
     const progress = `${Math.min(session.typed.length, item.text.length)} / ${item.text.length} ${TEXT.characters}`;
     return `<div class="term${shakeClass(session)}">
       <div class="bar"><i></i><i></i><i></i><span>${escapeHtml(session.lesson.tag)} · ${progress}</span></div>
-      <div class="body" id="tbody">${renderTyped(item.text, session.typed, item.indents)}</div>
+      <div class="body" id="tbody">${renderTyped(item.text, session.typed, item.indents, session.lesson.lang)}</div>
     </div>`;
   };
 
@@ -891,7 +908,7 @@
     const item = session.items[session.index];
     const task =
       item.kind === 'type'
-        ? `${renderStepBar(session, item)}<div class="term mini${shakeClass(session)}"><div class="body">${renderTyped(item.text, session.typed, null)}</div></div>`
+        ? `${renderStepBar(session, item)}<div class="term mini${shakeClass(session)}"><div class="body">${renderTyped(item.text, session.typed, null, lesson.lang)}</div></div>`
         : `${renderStepBar(session, item)}<div class="panel keystep${shakeClass(session)}">${renderKeycaps(session, item)}</div>`;
 
     let panes = '';
