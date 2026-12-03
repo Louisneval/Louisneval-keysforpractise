@@ -186,3 +186,8 @@ lesson is remembered in your browser.
 ```
 
 Happy typing.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The language logos are loaded from the open-source
+devicon set and belong to their respective owners.
