@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .c{white-space:pre}
 .c.pend{color:var(--t-ghost)}
 .c.ok{color:var(--t-ok)}
-/* syntax colours: set --tk per token kind. Typed text uses it fully, text still to type only a hint of it. */
+/* syntax colours: set --tk per token kind. Only text you have typed correctly gets its colour; text still to type stays grey. */
 .c.t-plain{--tk:var(--t-ink)}
 .c.t-kw{--tk:#c792ea}
 .c.t-str{--tk:#ffb38a}
@@ -97,7 +97,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .c.t-fn{--tk:#82aaff}
 .c.t-type{--tk:#4fd6be}
 .c.ok[class*=" t-"]{color:var(--tk)}
-.c.pend[class*=" t-"]{color:color-mix(in srgb,var(--tk) 42%,var(--t-ghost))}
 .c.bad{background:var(--t-bad);color:#1a0b0d;border-radius:2px}
 .c.cur{background:var(--t-amber);color:#0d1320;border-radius:2px}
 .c.nl{opacity:.8}
@@ -186,3 +185,6 @@ kbd.mask{border-style:dashed;color:var(--muted)}
   :root:not([data-theme="light"]) .ico[data-icon="rust"] img{filter:invert(1)}
 }
 :root[data-theme="dark"] .ico[data-icon="rust"] img{filter:invert(1)}
+
+/* Typing view: show every character as typed. Font ligatures would merge "<=" into one symbol. */
+.c,.term .body,.nano-text,.vs-ed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
