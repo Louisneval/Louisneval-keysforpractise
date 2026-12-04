@@ -91,7 +91,10 @@
     streakStart: 'Practise every day to build a streak.',
     nanoAsk: 'Save modified buffer?',
     clickToFocus: 'Click the window and start typing.',
-    done: 'Done',
+    done: 'Lesson complete',
+    nicelyDone: 'Nicely done',
+    newBest: 'New personal best',
+    nextUp: 'Next up',
     lowAccuracy: 'Accuracy is below 95%. Type cleanly first, speed will follow.',
     goodAccuracy: 'Accuracy is above 95%. You can speed up.',
     slowest: 'Slowest to find:',
@@ -333,6 +336,7 @@
     panel: null, // extra panel under the editor (Locals, References...)
     flash: false,
     done: false,
+    newBest: false, // true when this run beat the lesson's earlier best speed
     streakGrew: false, // true when finishing this lesson extended the streak today
     times: [], // time spent on each shortcut
     stepStart: 0,
@@ -643,6 +647,7 @@
       const stats = calculateStats(session);
       const key = bestKey(session.lesson);
       const best = bestResults[key] ?? {};
+      session.newBest = Boolean(best.speed) && stats.speed > best.speed; // beating an earlier result, not the first run
       if (!best.speed || stats.speed > best.speed) best.speed = stats.speed;
       if (!best.seconds || stats.seconds < best.seconds) best.seconds = stats.seconds;
       bestResults[key] = best;
@@ -1066,21 +1071,38 @@
         .join('');
       slowest = `<div><b>${TEXT.slowest}</b><ol class="slow">${rows}</ol></div>`;
     }
+    const lessonsHere = LESSONS.filter((candidate) => candidate.mode === state.mode);
+    const position = lessonsHere.findIndex((candidate) => candidate.id === session.lesson.id);
+    const upNext = lessonsHere[(position + 1) % lessonsHere.length];
+    const clean = stats.accuracy >= 95;
+    const nextCard =
+      upNext && upNext.id !== session.lesson.id
+        ? `<button type="button" class="next-up" data-action="next">
+            ${renderIcon(upNext)}<span><small>${TEXT.nextUp}</small><b>${escapeHtml(upNext.title)}</b></span><span class="arrow" aria-hidden="true">→</span>
+          </button>`
+        : '';
     return `<div class="panel result">
-      <h3>${TEXT.done}</h3>
+      <div class="res-head">
+        <span class="res-check" aria-hidden="true">${CHECK_ICON}</span>
+        <div><h3>${clean ? TEXT.nicelyDone : TEXT.done}</h3><p>${escapeHtml(session.lesson.title)}</p></div>
+      </div>
+      <div class="hero">
+        <b>${stats.speed}</b><span>${isDrill ? TEXT.rate : 'WPM'}</span>
+        ${session.newBest ? `<em class="badge-best">${TEXT.newBest}</em>` : ''}
+      </div>
       <div class="tiles">
         <div class="tile"><span>${TEXT.time}</span><b>${formatTime(stats.seconds)}</b></div>
-        <div class="tile"><span>${isDrill ? TEXT.rate : 'WPM'}</span><b>${stats.speed}</b></div>
         <div class="tile"><span>${TEXT.accuracy}</span><b>${stats.accuracy}%</b></div>
         <div class="tile"><span>${TEXT.errors}</span><b>${stats.errors}</b></div>
       </div>
-      <div class="dnote">${stats.accuracy < 95 ? TEXT.lowAccuracy : TEXT.goodAccuracy}</div>
+      <div class="dnote">${clean ? TEXT.goodAccuracy : TEXT.lowAccuracy}</div>
       ${renderOutput(session.lesson)}
       ${session.streakGrew ? `<div class="streak-note">${FLAME_ICON}<span>${streak.current()}-day streak. Come back tomorrow to keep it going.</span></div>` : ''}
       ${slowest}
+      ${nextCard}
       <div class="actions">
-        <button type="button" class="btn main" data-action="restart">${TEXT.restart}</button>
-        <button type="button" class="btn" data-action="next">${TEXT.next}</button>
+        <button type="button" class="btn main" data-action="next">${TEXT.next}</button>
+        <button type="button" class="btn" data-action="restart">${TEXT.restart}</button>
       </div>
     </div>`;
   };
@@ -1120,7 +1142,7 @@
         <div><h2>${renderIcon(lesson)}${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.how)}</p></div>
         <div class="ctl">${keysToggle}${skipButton}<button type="button" data-action="restart">${TEXT.restart}</button></div>
       </div>
-      <div class="stats" id="stats">${renderStats(session)}</div>
+      ${session.done ? '' : `<div class="stats" id="stats">${renderStats(session)}</div>`}
       ${focusNote}${renderBody(session)}`;
 
     const scrollArea = $('#tbody');
