@@ -878,14 +878,24 @@
     return `<div class="caps">${groups.join('<em>then</em>')}</div>`;
   };
 
+  /** Small line icons for the stat tiles (time, speed, accuracy, errors). */
+  const STAT_PATHS = {
+    time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    speed: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1"/>',
+    accuracy: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    errors: '<path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.2v.1"/>',
+  };
+  const statLabel = (kind, text) =>
+    `<span class="lbl"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${STAT_PATHS[kind]}</svg>${text}</span>`;
+
   const renderStats = (session) => {
     const stats = calculateStats(session);
     const isDrill = session.lesson.kind === 'drill';
     return `
-      <div class="stat"><span>${TEXT.time}</span><b>${formatTime(stats.seconds)}</b></div>
-      <div class="stat"><span>${isDrill ? TEXT.rate : TEXT.speed}</span><b>${stats.speed}</b></div>
-      <div class="stat"><span>${TEXT.accuracy}</span><b>${stats.accuracy}%</b></div>
-      <div class="stat"><span>${TEXT.errors}</span><b>${stats.errors}</b></div>`;
+      <div class="stat">${statLabel('time', TEXT.time)}<b>${formatTime(stats.seconds)}</b></div>
+      <div class="stat">${statLabel('speed', isDrill ? TEXT.rate : TEXT.speed)}<b>${stats.speed}</b></div>
+      <div class="stat">${statLabel('accuracy', TEXT.accuracy)}<b>${stats.accuracy}%</b></div>
+      <div class="stat">${statLabel('errors', TEXT.errors)}<b>${stats.errors}</b></div>`;
   };
 
   const renderStepBar = (session, item) => `
@@ -1132,9 +1142,9 @@
         ${session.newBest ? `<em class="badge-best">${TEXT.newBest}</em>` : ''}
       </div>
       <div class="tiles">
-        <div class="tile"><span>${TEXT.time}</span><b>${formatTime(stats.seconds)}</b></div>
-        <div class="tile"><span>${TEXT.accuracy}</span><b>${stats.accuracy}%</b></div>
-        <div class="tile"><span>${TEXT.errors}</span><b>${stats.errors}</b></div>
+        <div class="tile">${statLabel('time', TEXT.time)}<b>${formatTime(stats.seconds)}</b></div>
+        <div class="tile">${statLabel('accuracy', TEXT.accuracy)}<b>${stats.accuracy}%</b></div>
+        <div class="tile">${statLabel('errors', TEXT.errors)}<b>${stats.errors}</b></div>
       </div>
       <div class="dnote">${clean ? TEXT.goodAccuracy : TEXT.lowAccuracy}</div>
       ${renderOutput(session.lesson)}
