@@ -61,6 +61,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .ico-wrap{position:relative;display:inline-flex}
 .lesson .check{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--good);color:var(--panel);border:2px solid var(--panel)}
 .lesson:hover .check,.lesson[aria-current="true"] .check{border-color:var(--soft)}
+.side h3.group{display:flex;justify-content:space-between;align-items:baseline;margin:12px 8px 2px;font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.side h3.group span{font-weight:400;letter-spacing:0}
 .path{margin:2px 8px 8px}
 .path-count{font:400 .8rem var(--mono);color:var(--muted)}
 .path-count b{color:var(--ink);font-weight:600}

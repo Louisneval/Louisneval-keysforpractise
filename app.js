@@ -727,6 +727,16 @@
     true,
   );
 
+  /** Which heading a lesson sits under in the list. */
+  const groupOf = ({ id, mode }) => {
+    if (mode === 'term') return ['git', 'pip', 'npm'].includes(id.replace(/^t-/, '')) ? 'Git and tools' : 'Languages';
+    if (mode === 'vs') {
+      if (id === 'v-drill') return 'Practice';
+      return id.startsWith('e-') ? 'Emmet: HTML and CSS' : 'Code with shortcuts';
+    }
+    return TEXT.lessons;
+  };
+
   const CHECK_ICON =
     '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-7"/></svg>';
 
@@ -743,8 +753,7 @@
         <div class="path-count"><b>${doneCount} / ${lessons.length}</b> ${TEXT.completed}</div>
         <div class="path-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${doneCount}"><i style="width:${percent}%"></i></div>
       </div>`;
-    const buttons = lessons
-      .map((lesson) => {
+    const renderLesson = (lesson) => {
         const best = bestResults[bestKey(lesson)];
         const status = best
           ? `<small class="status done">${TEXT.doneLabel} · ${best.speed} WPM · ${formatTime(best.seconds)}</small>`
@@ -752,6 +761,20 @@
         const mark = best ? `<span class="check" aria-hidden="true">${CHECK_ICON}</span>` : '';
         return `<button type="button" class="lesson${best ? ' is-done' : ''}" data-lesson="${lesson.id}"${lesson.id === current ? ' aria-current="true"' : ''}>
           <span class="ico-wrap">${renderIcon(lesson)}${mark}</span><b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${status}</button>`;
+    };
+
+    // Group headings only appear when a tab has more than one group.
+    const groups = [];
+    for (const lesson of lessons) {
+      const name = groupOf(lesson);
+      let group = groups.find((entry) => entry.name === name);
+      if (!group) groups.push((group = { name, lessons: [] }));
+      group.lessons.push(lesson);
+    }
+    const buttons = groups
+      .map(({ name, lessons: members }) => {
+        const heading = groups.length > 1 ? `<h3 class="group">${escapeHtml(name)}<span>${members.filter(isCompleted).length}/${members.length}</span></h3>` : '';
+        return heading + members.map(renderLesson).join('');
       })
       .join('');
     $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${progress}${note}${buttons}`;
