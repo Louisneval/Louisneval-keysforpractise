@@ -84,6 +84,9 @@
     skip: 'Skip',
     showKeys: 'Show keys',
     or: 'or',
+    streakNone: 'No streak yet',
+    streakKeep: 'Practise today to keep your streak.',
+    streakStart: 'Practise every day to build a streak.',
     nanoAsk: 'Save modified buffer?',
     clickToFocus: 'Click the window and start typing.',
     done: 'Done',
@@ -140,6 +143,45 @@
   const bestResults = storage.read('kk-best', {});
   const savedPrefs = storage.read('kk-prefs', {});
   if (savedPrefs.platform) state.platform = savedPrefs.platform;
+
+  /* ---- practice streak: days in a row with at least one finished lesson ---- */
+
+  /** A calendar day in the player's own time zone, like "2026-12-04". */
+  const dateKey = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+  const dayBefore = (key) => {
+    const [year, month, day] = key.split('-').map(Number);
+    return dateKey(new Date(year, month - 1, day - 1));
+  };
+
+  const streak = (() => {
+    const saved = storage.read('kk-streak', {});
+    const data = {
+      last: typeof saved.last === 'string' ? saved.last : '', // the last day with a finished lesson
+      count: Number.isInteger(saved.count) ? saved.count : 0, // days in a row up to that day
+      best: Number.isInteger(saved.best) ? saved.best : 0,
+    };
+    return {
+      data,
+      /** The streak to show. It is still alive if the last lesson was yesterday. */
+      current(today = dateKey(new Date())) {
+        return data.last === today || data.last === dayBefore(today) ? data.count : 0;
+      },
+      practisedToday(today = dateKey(new Date())) {
+        return data.last === today;
+      },
+      /** Call when a lesson is finished. Returns true when this was the first lesson of the day. */
+      record(today = dateKey(new Date())) {
+        if (data.last === today) return false;
+        data.count = data.last === dayBefore(today) ? data.count + 1 : 1;
+        data.best = Math.max(data.best, data.count);
+        data.last = today;
+        storage.write('kk-streak', data);
+        return true;
+      },
+    };
+  })();
 
   /* Terminal and editor lessons differ per system, so their records are kept per system. */
   const bestKey = (lesson) => (lesson.mode === 'term' || lesson.mode === 'vs' ? `${lesson.id}|${state.platform}` : lesson.id);
@@ -290,6 +332,7 @@
     panel: null, // extra panel under the editor (Locals, References...)
     flash: false,
     done: false,
+    streakGrew: false, // true when finishing this lesson extended the streak today
     times: [], // time spent on each shortcut
     stepStart: 0,
     revealed: false,
@@ -604,6 +647,8 @@
       bestResults[key] = best;
       storage.write('kk-best', bestResults);
     }
+    session.streakGrew = session.startedAt ? streak.record() : false; // skipping everything is not practice
+    renderStreak();
     renderSidebar();
   };
 
@@ -619,7 +664,22 @@
     set: (value) => storage.write('kk-skip-intro', value),
   };
 
+  const FLAME_ICON =
+    '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2c.9 3.4 5 5.4 5 10a5 5 0 0 1-10 0c0-2 1-3.6 2-4.6.2 1.6 1 2.6 2 2.6 0-3-1-5 1-8z"/></svg>';
+
+  /** The streak badge in the header: lit when you have practised today, dim when it still needs today's lesson. */
+  const renderStreak = () => {
+    const days = streak.current();
+    const badge = $('#streak');
+    if (!badge) return;
+    const label = days > 0 ? `${days}-day streak` : TEXT.streakNone;
+    badge.innerHTML = `${FLAME_ICON}<span>${label}</span>`;
+    badge.classList.toggle('idle', !streak.practisedToday());
+    badge.title = `${days > 0 && !streak.practisedToday() ? TEXT.streakKeep : TEXT.streakStart} Best: ${streak.data.best} ${streak.data.best === 1 ? 'day' : 'days'}.`;
+  };
+
   const renderChrome = () => {
+    renderStreak();
     $('#skip-intro').checked = skipIntro.isOn();
     $('#sub').textContent = TEXT.subtitle;
     $('#coarse').textContent = TEXT.coarse;
@@ -976,6 +1036,7 @@
       </div>
       <div class="dnote">${stats.accuracy < 95 ? TEXT.lowAccuracy : TEXT.goodAccuracy}</div>
       ${renderOutput(session.lesson)}
+      ${session.streakGrew ? `<div class="streak-note">${FLAME_ICON}<span>${streak.current()}-day streak. Come back tomorrow to keep it going.</span></div>` : ''}
       ${slowest}
       <div class="actions">
         <button type="button" class="btn main" data-action="restart">${TEXT.restart}</button>

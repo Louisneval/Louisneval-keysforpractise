@@ -194,3 +194,9 @@ kbd.mask{border-style:dashed;color:var(--muted)}
 .out .outp{margin:0;white-space:pre}
 .out .pv.demo{padding:6px 0}
 .demo-btn{font:500 .95rem system-ui,sans-serif;padding:7px 16px;border-radius:6px;border:1px solid #b9c1d2;background:#eef1f7;color:#131a28;cursor:default}
+
+/* practice streak */
+.streak{display:inline-flex;align-items:center;gap:6px;font:600 .8rem var(--mono);color:#e8742c;cursor:default}
+.streak.idle{color:var(--muted)}
+.streak svg{flex:none}
+.streak-note{display:flex;align-items:center;gap:8px;font-weight:600;color:#e8742c}
