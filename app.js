@@ -72,8 +72,10 @@
     footerMac:
       'On Mac the shortcuts follow VS Code, because Visual Studio for Mac was retired. Alt is Option, Ctrl is Control. ' +
       'On a MacBook hold fn with F1-F12. If the browser steals a shortcut, press Esc to skip.',
-    lessons: 'Lessons',
-    best: 'best',
+    lessons: 'Your learning path',
+    completed: 'completed',
+    doneLabel: 'Completed',
+    notStarted: 'Not started',
     time: 'Time',
     speed: 'Speed, WPM',
     rate: 'Shortcuts/min',
@@ -725,18 +727,34 @@
     true,
   );
 
+  const CHECK_ICON =
+    '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-7"/></svg>';
+
+  /** A lesson counts as completed once it has been finished with at least one typed key (skipping everything records nothing). */
+  const isCompleted = (lesson) => Boolean(bestResults[bestKey(lesson)]);
+
   const renderSidebar = () => {
     const current = state.session?.lesson.id;
     const note = state.mode === 'vs' && isMac() ? `<div class="platnote">${TEXT.macNote}</div>` : '';
-    const buttons = LESSONS.filter((lesson) => lesson.mode === state.mode)
+    const lessons = LESSONS.filter((lesson) => lesson.mode === state.mode);
+    const doneCount = lessons.filter(isCompleted).length;
+    const percent = lessons.length ? Math.round((100 * doneCount) / lessons.length) : 0;
+    const progress = `<div class="path">
+        <div class="path-count"><b>${doneCount} / ${lessons.length}</b> ${TEXT.completed}</div>
+        <div class="path-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${doneCount}"><i style="width:${percent}%"></i></div>
+      </div>`;
+    const buttons = lessons
       .map((lesson) => {
         const best = bestResults[bestKey(lesson)];
-        const record = best ? `<small>${TEXT.best}: ${best.speed} WPM · ${formatTime(best.seconds)}</small>` : '';
-        return `<button type="button" class="lesson" data-lesson="${lesson.id}"${lesson.id === current ? ' aria-current="true"' : ''}>
-          ${renderIcon(lesson)}<b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${record}</button>`;
+        const status = best
+          ? `<small class="status done">${TEXT.doneLabel} · ${best.speed} WPM · ${formatTime(best.seconds)}</small>`
+          : `<small class="status">${TEXT.notStarted}</small>`;
+        const mark = best ? `<span class="check" aria-hidden="true">${CHECK_ICON}</span>` : '';
+        return `<button type="button" class="lesson${best ? ' is-done' : ''}" data-lesson="${lesson.id}"${lesson.id === current ? ' aria-current="true"' : ''}>
+          <span class="ico-wrap">${renderIcon(lesson)}${mark}</span><b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${status}</button>`;
       })
       .join('');
-    $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${note}${buttons}`;
+    $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${progress}${note}${buttons}`;
   };
 
   /* ---- text that is being typed: green = right, red = wrong, amber block = next ---- */

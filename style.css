@@ -57,6 +57,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .lesson b{font-weight:500}
 .lesson .tag{font:500 .72rem var(--mono);color:var(--muted);align-self:center}
 .lesson small{grid-column:2/-1;color:var(--muted);font:400 .74rem var(--mono)}
+.lesson small.done{color:var(--good)}
+.ico-wrap{position:relative;display:inline-flex}
+.lesson .check{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--good);color:var(--panel);border:2px solid var(--panel)}
+.lesson:hover .check,.lesson[aria-current="true"] .check{border-color:var(--soft)}
+.path{margin:2px 8px 8px}
+.path-count{font:400 .8rem var(--mono);color:var(--muted)}
+.path-count b{color:var(--ink);font-weight:600}
+.path-bar{height:6px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden}
+.path-bar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .4s ease}
 .stage{display:flex;flex-direction:column;gap:12px;min-width:0}
 .head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
 .head h2{margin:0;font-size:1.35rem;letter-spacing:-.01em;text-wrap:balance}
