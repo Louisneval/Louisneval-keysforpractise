@@ -99,7 +99,6 @@
     of: 'of',
     shortcut: 'Shortcut',
     escSkips: 'Esc skips the shortcut.',
-    terminal: 'Command line',
     output: 'Output',
     characters: 'characters',
     macNote: 'Mac: VS Code keymap is used.',
@@ -870,9 +869,9 @@
       .join('');
     const currentLine = `<span class="ln"><span class="pr">${escapeHtml(promptOf(session))}</span>${renderTyped(item.text, session.typed, null, isSql ? 'sql' : undefined)}</span>`;
 
-    let title = TEXT.terminal;
-    if (isSql) title = 'sqlite3 shop.db';
-    else if (isMac()) title = 'Terminal, zsh';
+    let title = 'Command Prompt — keys-and-code';
+    if (isSql) title = 'sqlite3 — shop.db';
+    else if (isMac()) title = 'Terminal — keys-and-code';
 
     return `${renderStepBar(session, item)}${renderStepKeys(session, item)}
       <div class="term${shakeClass(session)}">
