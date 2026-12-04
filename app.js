@@ -607,6 +607,20 @@
     }
   };
 
+  // Registered before the typing handler below, so Esc closes the open settings menu instead of skipping a step.
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (!settings.isOpen() || ['Tab', 'Shift'].includes(event.key)) return;
+      settings.set(false);
+      if (event.key === 'Escape') {
+        event.stopImmediatePropagation();
+        settings.button().focus();
+      }
+    },
+    true,
+  );
+
   window.addEventListener(
     'keydown',
     (event) => {
@@ -687,6 +701,7 @@
   const renderChrome = () => {
     renderStreak();
     $('#skip-intro').checked = skipIntro.isOn();
+    $('#show-keys').checked = state.showKeys;
     $('#sub').textContent = TEXT.subtitle;
     $('#coarse').textContent = TEXT.coarse;
     $('#foot').textContent = isMac() ? TEXT.footerMac : TEXT.footerWin;
@@ -1130,17 +1145,13 @@
     const { lesson } = session;
     const item = session.items[session.index];
 
-    const hasShortcutSteps = lesson.kind === 'drill' || session.items.some(isKeyStep);
-    const keysToggle = hasShortcutSteps
-      ? `<label><input type="checkbox" id="show-keys"${state.showKeys ? ' checked' : ''}> ${TEXT.showKeys}</label>`
-      : '';
     const skipButton = !session.done && isKeyStep(item) ? `<button type="button" data-action="skip">${TEXT.skip}</button>` : '';
     const focusNote = !session.startedAt && !session.done ? `<div class="focus-note">${TEXT.clickToFocus}</div>` : '';
 
     $('#stage').innerHTML = `
       <div class="head">
         <div><h2>${renderIcon(lesson)}${escapeHtml(lesson.title)}</h2><p>${escapeHtml(lesson.how)}</p></div>
-        <div class="ctl">${keysToggle}${skipButton}<button type="button" data-action="restart">${TEXT.restart}</button></div>
+        <div class="ctl">${skipButton}<button type="button" data-action="restart">${TEXT.restart}</button></div>
       </div>
       ${session.done ? '' : `<div class="stats" id="stats">${renderStats(session)}</div>`}
       ${focusNote}${renderBody(session)}`;
@@ -1193,9 +1204,26 @@
     }
     if (event.target.id !== 'show-keys') return;
     state.showKeys = event.target.checked;
-    if (state.session) enterStep(state.session);
+    const { session } = state;
+    if (session && !session.done && isKeyStep(session.items[session.index])) enterStep(session); // restart the reveal timer
     renderStage();
-    event.target.blur();
+  });
+
+  /* ---- settings menu (gear button in the header) ---- */
+
+  const settings = {
+    button: () => $('#settings-btn'),
+    menu: () => $('#settings-menu'),
+    isOpen: () => !$('#settings-menu').hidden,
+    set(open) {
+      this.menu().hidden = !open;
+      this.button().setAttribute('aria-expanded', String(open));
+    },
+  };
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('#settings-btn')) settings.set(!settings.isOpen());
+    else if (settings.isOpen() && !event.target.closest('#settings-menu')) settings.set(false);
   });
 
   // The clock in the stats row keeps running between key presses.
