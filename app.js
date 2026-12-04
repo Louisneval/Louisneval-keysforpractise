@@ -684,6 +684,26 @@
     set: (value) => storage.write('kk-skip-intro', value),
   };
 
+  /** Light or dark: the saved choice, otherwise whatever the system uses. */
+  const theme = {
+    current: () => {
+      const saved = storage.read('kk-theme', null);
+      if (saved === 'light' || saved === 'dark') return saved;
+      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    },
+    apply: () => {
+      document.documentElement.dataset.theme = theme.current();
+    },
+    set: (value) => {
+      storage.write('kk-theme', value);
+      theme.apply();
+      const side = $('#side');
+      const scrolled = side.scrollTop;
+      renderSidebar();
+      side.scrollTop = scrolled;
+    },
+  };
+
   const FLAME_ICON =
     '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2c.9 3.4 5 5.4 5 10a5 5 0 0 1-10 0c0-2 1-3.6 2-4.6.2 1.6 1 2.6 2 2.6 0-3-1-5 1-8z"/></svg>';
 
@@ -796,7 +816,13 @@
         return heading + members.map(renderLesson).join('');
       })
       .join('');
-    $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${progress}${note}${buttons}`;
+    const mode = theme.current();
+    const themeSwitch = `<div class="theme-row"><span>Theme</span>
+        <div class="seg" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="light" aria-pressed="${mode === 'light'}">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="${mode === 'dark'}">Dark</button>
+        </div></div>`;
+    $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${progress}${note}${buttons}${themeSwitch}`;
   };
 
   /* ---- text that is being typed: green = right, red = wrong, amber block = next ---- */
@@ -1173,9 +1199,11 @@
     }
     const button = event.target.closest('button');
     if (!button) return;
-    const { mode, lesson, platform, action } = button.dataset;
+    const { mode, lesson, platform, action, themeChoice } = button.dataset;
 
-    if (mode) {
+    if (themeChoice) {
+      theme.set(themeChoice);
+    } else if (mode) {
       selectLesson(state.lastLesson[mode] ?? LESSONS.find((candidate) => candidate.mode === mode).id);
     } else if (lesson) {
       selectLesson(lesson);
@@ -1232,6 +1260,14 @@
     const stats = $('#stats');
     if (session && stats && session.startedAt && !session.done) stats.innerHTML = renderStats(session);
   }, 500);
+
+  theme.apply();
+  // With no saved choice the theme follows the system, also while the page is open.
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+    if (storage.read('kk-theme', null)) return;
+    theme.apply();
+    renderSidebar();
+  });
 
   selectLesson('t-py');
 })();

@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .lesson:hover .check,.lesson[aria-current="true"] .check{border-color:var(--soft)}
 .side h3.group{display:flex;justify-content:space-between;align-items:baseline;margin:12px 8px 2px;font:500 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .side h3.group span{font-weight:400;letter-spacing:0}
+.theme-row{position:sticky;bottom:-10px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px -10px -10px;padding:10px 18px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 14px 14px;font:500 .8rem var(--mono);color:var(--muted)}
 .path{margin:2px 8px 8px}
 .path-count{font:400 .8rem var(--mono);color:var(--muted)}
 .path-count b{color:var(--ink);font-weight:600}
