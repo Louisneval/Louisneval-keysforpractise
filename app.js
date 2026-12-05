@@ -1,27 +1,30 @@
-/**
- * Keys and Code: typing trainer for programmers.
- * Author: LouisNeval
- *
- * What it does: the learner types terminal commands, SQL, code and editor
- * shortcuts, and the page shows the result (terminal output, a nano screen,
- * an editor with breakpoints, a live HTML preview).
- *
- * File map:
- *   lessons.js  all lesson content (data only)
- *   app.js      this file: state, input handling and rendering
- *   style.css   the look of the page
- *
- * Sections of this file:
- *   1. helpers         4. keyboard shortcuts    7. results
- *   2. state, text     5. lessons and sessions  8. rendering
- *   3. storage         6. input handling        9. events and start-up
- */
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  app.js                                          ║
+ ║                                                                  ║
+ ║  The trainer: state, keyboard input and rendering.               ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+/*
+   Contents
+   1  Helpers                       6  Input handling
+   2  State and text                7  Results
+   3  Storage and practice streak   8  Rendering
+   4  Keyboard shortcuts            9  Events and start-up
+   5  Lessons and sessions
+*/
+
 'use strict';
 
 (() => {
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      1. Helpers
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   const DRILL_LENGTH = 12; // shortcuts per drill round
   const REVEAL_DELAY_MS = 4000; // hidden keycaps appear after this long
@@ -46,9 +49,9 @@
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   };
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      2. State and text
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   const detectPlatform = () => (/Mac/i.test(navigator.platform || navigator.userAgent || '') ? 'mac' : 'win');
 
@@ -123,9 +126,9 @@
     { id: 'code', label: 'Code' },
   ];
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      3. Storage (best results and preferences, kept in the browser)
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   const storage = {
     read(name, fallback) {
@@ -148,7 +151,7 @@
   const savedPrefs = storage.read('kk-prefs', {});
   if (savedPrefs.platform) state.platform = savedPrefs.platform;
 
-  /* ---- practice streak: days in a row with at least one finished lesson ---- */
+  /* ── Practice streak: days in a row with a finished lesson ───────────── */
 
   /** A calendar day in the player's own time zone, like "2026-12-04". */
   const dateKey = (date) =>
@@ -190,9 +193,9 @@
   /* Terminal and editor lessons differ per system, so their records are kept per system. */
   const bestKey = (lesson) => (lesson.mode === 'term' || lesson.mode === 'vs' ? `${lesson.id}|${state.platform}` : lesson.id);
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      4. Keyboard shortcuts: parsing and matching
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   const KEY_CODES = {
     Tab: 'Tab', Enter: 'Enter', Space: 'Space', Esc: 'Escape',
@@ -238,9 +241,9 @@
     return (event.ctrlKey || event.metaKey) === combo.ctrl;
   };
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      5. Lessons and sessions
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   /** Which language the code of a lesson is written in, for syntax colours (see highlight.js). */
   const TERMINAL_FILE_LANGUAGE = { py: 'py', js: 'js', c: 'c', cpp: 'cpp', java: 'java', go: 'go', npm: 'js' };
@@ -376,9 +379,9 @@
     renderStage();
   };
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      6. Input handling
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   const startClock = (session) => {
     if (!session.startedAt) session.startedAt = Date.now();
@@ -635,9 +638,9 @@
     true,
   );
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      7. Results
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   const calculateStats = (session) => {
     const end = session.endedAt ?? Date.now();
@@ -672,17 +675,19 @@
     renderSidebar();
   };
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      8. Rendering
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
-  /* ---- page chrome ---- */
+  /* ── Skip intro flag ─────────────────────────────────────────────────── */
 
   /** The "Skip intro" checkbox in the header. intro.js reads the same saved flag. */
   const skipIntro = {
     isOn: () => storage.read('kk-skip-intro', false) === true,
     set: (value) => storage.write('kk-skip-intro', value),
   };
+
+  /* ── Theme: light or dark ────────────────────────────────────────────── */
 
   /** Light or dark: the saved choice, otherwise whatever the system uses. */
   const theme = {
@@ -704,6 +709,8 @@
     },
   };
 
+  /* ── Streak badge ────────────────────────────────────────────────────── */
+
   const FLAME_ICON =
     '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2c.9 3.4 5 5.4 5 10a5 5 0 0 1-10 0c0-2 1-3.6 2-4.6.2 1.6 1 2.6 2 2.6 0-3-1-5 1-8z"/></svg>';
 
@@ -717,6 +724,8 @@
     badge.classList.toggle('idle', !streak.practisedToday());
     badge.title = `${days > 0 && !streak.practisedToday() ? TEXT.streakKeep : TEXT.streakStart} Best: ${streak.data.best} ${streak.data.best === 1 ? 'day' : 'days'}.`;
   };
+
+  /* ── Page chrome ─────────────────────────────────────────────────────── */
 
   const renderChrome = () => {
     renderStreak();
@@ -733,7 +742,7 @@
     ).join('');
   };
 
-  /* ---- language icons ---- */
+  /* ── Language icons ──────────────────────────────────────────────────── */
 
   /** Which icon a lesson gets: its language, taken from the lesson id or the file name. */
   const iconKeyOf = ({ id, mode, file }) => {
@@ -765,6 +774,8 @@
     },
     true,
   );
+
+  /* ── Sidebar: lesson list with progress ──────────────────────────────── */
 
   /** Which heading a lesson sits under in the list. */
   const groupOf = ({ id, mode }) => {
@@ -825,7 +836,7 @@
     $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${progress}${note}${buttons}${themeSwitch}`;
   };
 
-  /* ---- text that is being typed: green = right, red = wrong, amber block = next ---- */
+  /* ── Typed text: green = right, red = wrong, amber block = next ──────── */
 
   /**
    * Draws the text to type. `language` (optional) switches on syntax colours:
@@ -865,7 +876,7 @@
     return html;
   };
 
-  /* ---- keycaps ---- */
+  /* ── Keycaps ─────────────────────────────────────────────────────────── */
 
   const renderKeycaps = (session, item) => {
     const visible = state.showKeys || session.revealed;
@@ -877,6 +888,8 @@
     });
     return `<div class="caps">${groups.join('<em>then</em>')}</div>`;
   };
+
+  /* ── Stat tiles ──────────────────────────────────────────────────────── */
 
   /** Small line icons for the stat tiles (time, speed, accuracy, errors). */
   const STAT_PATHS = {
@@ -906,7 +919,7 @@
 
   const shakeClass = (session) => (session.flash ? ' shake' : '');
 
-  /* ---- terminal and SQL ---- */
+  /* ── Terminal and SQL ────────────────────────────────────────────────── */
 
   const renderTerminal = (session) => {
     const item = session.items[session.index];
@@ -955,7 +968,7 @@
     return `<div class="caps">${options.join(`<em>${TEXT.or}</em>`)}</div>`;
   };
 
-  /* ---- nano ---- */
+  /* ── nano ────────────────────────────────────────────────────────────── */
 
   const NANO_SHORTCUTS = [
     ['^G', 'Help'], ['^O', 'Write Out'], ['^W', 'Where Is'], ['^K', 'Cut'], ['^T', 'Execute'], ['^C', 'Location'],
@@ -986,7 +999,7 @@
       </div>`;
   };
 
-  /* ---- code snippets ---- */
+  /* ── Code snippets ───────────────────────────────────────────────────── */
 
   const renderCodeSnippet = (session) => {
     const item = session.items[0];
@@ -997,7 +1010,7 @@
     </div>`;
   };
 
-  /* ---- editor (Visual Studio lessons) ---- */
+  /* ── Editor (Visual Studio lessons) ──────────────────────────────────── */
 
   /** The editor: line numbers, breakpoints, the current line and the caret. */
   const renderEditor = (session, item) => {
@@ -1080,7 +1093,7 @@
       ${renderEditor(session, item)}${panes}</div>`;
   };
 
-  /* ---- shortcut drill ---- */
+  /* ── Shortcut drill ──────────────────────────────────────────────────── */
 
   const renderDrill = (session) => {
     const item = session.items[session.index];
@@ -1094,7 +1107,7 @@
     </div>`;
   };
 
-  /* ---- results screen ---- */
+  /* ── Results screen ──────────────────────────────────────────────────── */
 
   /** What the finished program prints (code lessons only). The text is written by hand, see SNIPPET_OUTPUTS. */
   const renderOutput = (lesson) => {
@@ -1158,7 +1171,7 @@
     </div>`;
   };
 
-  /* ---- the main area ---- */
+  /* ── The main area ───────────────────────────────────────────────────── */
 
   const renderBody = (session) => {
     if (session.done) return renderResults(session);
@@ -1197,9 +1210,9 @@
     session.flash = false;
   };
 
-  /* ==========================================================================
+  /* ══════════════════════════════════════════════════════════════════════
      9. Events and start-up
-     ========================================================================== */
+     ══════════════════════════════════════════════════════════════════════ */
 
   document.addEventListener('click', (event) => {
     // Links inside the HTML preview are only for show.
@@ -1247,7 +1260,7 @@
     renderStage();
   });
 
-  /* ---- settings menu (gear button in the header) ---- */
+  /* ── Settings menu (gear button in the header) ───────────────────────── */
 
   const settings = {
     button: () => $('#settings-btn'),
