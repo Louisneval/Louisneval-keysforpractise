@@ -44,6 +44,9 @@
     return copy;
   };
 
+  /** "t-py" and "c-py" both become "py": the lesson id without its tab prefix. */
+  const baseId = (id) => id.replace(/^[a-z]+-/, '');
+
   const formatTime = (totalSeconds) => {
     const seconds = Math.round(totalSeconds);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -255,7 +258,7 @@
     kind: 'code',
     title,
     tag,
-    lang: id.replace(/^c-/, ''),
+    lang: baseId(id),
     output: SNIPPET_OUTPUTS[id],
     how: TEXT.howCode,
     items: [
@@ -286,6 +289,15 @@
     })),
     ...CODE_SNIPPETS.map(toCodeLesson),
   ];
+
+  /** The lessons of one tab, in order. */
+  const lessonsOf = (mode) => LESSONS.filter((lesson) => lesson.mode === mode);
+
+  /** The lesson after this one in its tab. The last lesson leads back to the first. */
+  const nextLessonAfter = (lesson) => {
+    const list = lessonsOf(lesson.mode);
+    return list[(list.findIndex(({ id }) => id === lesson.id) + 1) % list.length];
+  };
 
   /** Picks the Windows or Mac text and prepares shortcut combos. */
   const resolveItem = (raw) => {
@@ -385,6 +397,15 @@
 
   const startClock = (session) => {
     if (!session.startedAt) session.startedAt = Date.now();
+  };
+
+  /** Counts one key press as an attempt and tells whether it was right. */
+  const recordAttempt = (session, isCorrect) => {
+    startClock(session);
+    session.total += 1;
+    if (isCorrect) session.correct += 1;
+    else session.errors += 1;
+    return isCorrect;
   };
 
   const promptOf = (session) => {
@@ -500,15 +521,8 @@
       renderStage();
       return;
     }
-    startClock(session);
     const isCorrect = item.text.startsWith(session.typed) && item.text[session.typed.length] === char;
-    session.total += 1;
-    if (isCorrect) {
-      session.correct += 1;
-      session.typedOk += 1;
-    } else {
-      session.errors += 1;
-    }
+    if (recordAttempt(session, isCorrect)) session.typedOk += 1;
     session.typed += char;
     if (!item.submit && session.typed === item.text) completeTyping(session, item);
     else renderStage();
@@ -532,14 +546,10 @@
         return;
       }
       // A terminal line is only accepted when it is exactly right.
-      startClock(session);
-      session.total += 1;
-      if (session.typed === item.text) {
-        session.correct += 1;
+      if (recordAttempt(session, session.typed === item.text)) {
         session.typedOk += 1;
         completeTyping(session, item);
       } else {
-        session.errors += 1;
         session.flash = true;
         renderStage();
       }
@@ -567,15 +577,11 @@
       completeShortcut(session, item, true);
       return;
     }
-    startClock(session);
-    session.total += 1;
-    if (matchesCombo(event, item.combos[session.chord])) {
-      session.correct += 1;
+    if (recordAttempt(session, matchesCombo(event, item.combos[session.chord]))) {
       session.chord += 1;
       if (session.chord >= item.combos.length) completeShortcut(session, item, false);
       else renderStage();
     } else {
-      session.errors += 1;
       session.flash = true;
       // A wrong key may still be the start of the shortcut.
       session.chord = matchesCombo(event, item.combos[0]) ? 1 : 0;
@@ -591,16 +597,12 @@
       completeShortcut(session, item, true);
       return;
     }
-    startClock(session);
-    session.total += 1;
     const choice = NANO_SAVE_FLOW[session.nanoPhase].find(({ keys }) => matchesCombo(event, parseShortcut(keys, isMac())[0]));
-    if (!choice) {
-      session.errors += 1;
+    if (!recordAttempt(session, Boolean(choice))) {
       session.flash = true;
       renderStage();
       return;
     }
-    session.correct += 1;
     applyNanoEffects(session, choice.effects);
     if (choice.to) {
       session.nanoPhase = choice.to;
@@ -610,33 +612,23 @@
     }
   };
 
-  // Registered before the typing handler below, so Esc closes the open settings menu instead of skipping a step.
-  window.addEventListener(
-    'keydown',
-    (event) => {
-      if (!settings.isOpen() || ['Tab', 'Shift'].includes(event.key)) return;
+  /** The only keydown handler: it closes the settings menu first, then plays the lesson. */
+  const onKeyDown = (event) => {
+    if (settings.isOpen() && !['Tab', 'Shift'].includes(event.key)) {
       settings.set(false);
       if (event.key === 'Escape') {
-        event.stopImmediatePropagation();
         settings.button().focus();
+        return; // Esc only closes the menu, it does not skip a step
       }
-    },
-    true,
-  );
-
-  window.addEventListener(
-    'keydown',
-    (event) => {
-      const session = state.session;
-      if (!session || session.done || event.isComposing) return;
-      const item = session.items[session.index];
-      if (!item) return;
-      if (item.kind === 'keys') handleShortcutKey(event, session, item);
-      else if (item.kind === 'nano-save') handleNanoSaveKey(event, session, item);
-      else handleTypedKey(event, session, item);
-    },
-    true,
-  );
+    }
+    const { session } = state;
+    if (!session || session.done || event.isComposing) return;
+    const item = session.items[session.index];
+    if (!item) return;
+    if (item.kind === 'keys') handleShortcutKey(event, session, item);
+    else if (item.kind === 'nano-save') handleNanoSaveKey(event, session, item);
+    else handleTypedKey(event, session, item);
+  };
 
   /* ══════════════════════════════════════════════════════════════════════
      7. Results
@@ -656,20 +648,23 @@
     };
   };
 
+  /** Keeps the best speed and the best time of a lesson. Marks the run when it beat an earlier result. */
+  const saveBest = (session) => {
+    const stats = calculateStats(session);
+    const key = bestKey(session.lesson);
+    const best = bestResults[key] ?? {};
+    session.newBest = Boolean(best.speed) && stats.speed > best.speed; // the first run has nothing to beat
+    if (!best.speed || stats.speed > best.speed) best.speed = stats.speed;
+    if (!best.seconds || stats.seconds < best.seconds) best.seconds = stats.seconds;
+    bestResults[key] = best;
+    storage.write('kk-best', bestResults);
+  };
+
   const finish = (session) => {
     session.done = true;
     session.endedAt = Date.now();
     clearTimeout(session.revealTimer);
-    if (session.startedAt) {
-      const stats = calculateStats(session);
-      const key = bestKey(session.lesson);
-      const best = bestResults[key] ?? {};
-      session.newBest = Boolean(best.speed) && stats.speed > best.speed; // beating an earlier result, not the first run
-      if (!best.speed || stats.speed > best.speed) best.speed = stats.speed;
-      if (!best.seconds || stats.seconds < best.seconds) best.seconds = stats.seconds;
-      bestResults[key] = best;
-      storage.write('kk-best', bestResults);
-    }
+    if (session.startedAt) saveBest(session);
     session.streakGrew = session.startedAt ? streak.record() : false; // skipping everything is not practice
     renderStreak();
     renderSidebar();
@@ -746,12 +741,9 @@
 
   /** Which icon a lesson gets: its language, taken from the lesson id or the file name. */
   const iconKeyOf = ({ id, mode, file }) => {
-    if (mode === 'term') return id.replace(/^t-/, '');
+    if (mode === 'term' || mode === 'code') return baseId(id);
     if (mode === 'sql') return 'sql';
-    if (mode === 'code') return id.replace(/^c-/, '');
-    if (id === 'v-drill') return 'keys';
-    const extension = file?.split('.').pop();
-    return { cs: 'cs', html: 'html', css: 'css' }[extension] ?? 'keys';
+    return EDITOR_FILE_LANGUAGE[file?.split('.').pop()] ?? 'keys';
   };
 
   /** An icon tile: the official logo when there is one, otherwise a coloured badge. */
@@ -779,7 +771,7 @@
 
   /** Which heading a lesson sits under in the list. */
   const groupOf = ({ id, mode }) => {
-    if (mode === 'term') return ['git', 'pip', 'npm'].includes(id.replace(/^t-/, '')) ? 'Git and tools' : 'Languages';
+    if (mode === 'term') return ['git', 'pip', 'npm'].includes(baseId(id)) ? 'Git and tools' : 'Languages';
     if (mode === 'vs') {
       if (id === 'v-drill') return 'Practice';
       return id.startsWith('e-') ? 'Emmet: HTML and CSS' : 'Code with shortcuts';
@@ -793,47 +785,51 @@
   /** A lesson counts as completed once it has been finished with at least one typed key (skipping everything records nothing). */
   const isCompleted = (lesson) => Boolean(bestResults[bestKey(lesson)]);
 
-  const renderSidebar = () => {
-    const current = state.session?.lesson.id;
-    const note = state.mode === 'vs' && isMac() ? `<div class="platnote">${TEXT.macNote}</div>` : '';
-    const lessons = LESSONS.filter((lesson) => lesson.mode === state.mode);
+  const renderProgress = (lessons) => {
     const doneCount = lessons.filter(isCompleted).length;
     const percent = lessons.length ? Math.round((100 * doneCount) / lessons.length) : 0;
-    const progress = `<div class="path">
+    return `<div class="path">
         <div class="path-count"><b>${doneCount} / ${lessons.length}</b> ${TEXT.completed}</div>
         <div class="path-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${doneCount}"><i style="width:${percent}%"></i></div>
       </div>`;
-    const renderLesson = (lesson) => {
-        const best = bestResults[bestKey(lesson)];
-        const status = best
-          ? `<small class="status done">${TEXT.doneLabel} · ${best.speed} WPM · ${formatTime(best.seconds)}</small>`
-          : `<small class="status">${TEXT.notStarted}</small>`;
-        const mark = best ? `<span class="check" aria-hidden="true">${CHECK_ICON}</span>` : '';
-        return `<button type="button" class="lesson${best ? ' is-done' : ''}" data-lesson="${lesson.id}"${lesson.id === current ? ' aria-current="true"' : ''}>
-          <span class="ico-wrap">${renderIcon(lesson)}${mark}</span><b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${status}</button>`;
-    };
+  };
 
-    // Group headings only appear when a tab has more than one group.
-    const groups = [];
-    for (const lesson of lessons) {
-      const name = groupOf(lesson);
-      let group = groups.find((entry) => entry.name === name);
-      if (!group) groups.push((group = { name, lessons: [] }));
-      group.lessons.push(lesson);
-    }
-    const buttons = groups
-      .map(({ name, lessons: members }) => {
-        const heading = groups.length > 1 ? `<h3 class="group">${escapeHtml(name)}<span>${members.filter(isCompleted).length}/${members.length}</span></h3>` : '';
-        return heading + members.map(renderLesson).join('');
+  const renderLessonButton = (lesson) => {
+    const best = bestResults[bestKey(lesson)];
+    const status = best
+      ? `<small class="status done">${TEXT.doneLabel} · ${best.speed} WPM · ${formatTime(best.seconds)}</small>`
+      : `<small class="status">${TEXT.notStarted}</small>`;
+    const mark = best ? `<span class="check" aria-hidden="true">${CHECK_ICON}</span>` : '';
+    const current = lesson.id === state.session?.lesson.id ? ' aria-current="true"' : '';
+    return `<button type="button" class="lesson${best ? ' is-done' : ''}" data-lesson="${lesson.id}"${current}>
+          <span class="ico-wrap">${renderIcon(lesson)}${mark}</span><b>${escapeHtml(lesson.title)}</b><span class="tag">${escapeHtml(lesson.tag)}</span>${status}</button>`;
+  };
+
+  /** The lesson buttons, under group headings when the tab has more than one group. */
+  const renderLessonList = (lessons) => {
+    const groups = Object.entries(Object.groupBy(lessons, groupOf));
+    return groups
+      .map(([name, members]) => {
+        const heading =
+          groups.length > 1 ? `<h3 class="group">${escapeHtml(name)}<span>${members.filter(isCompleted).length}/${members.length}</span></h3>` : '';
+        return heading + members.map(renderLessonButton).join('');
       })
       .join('');
+  };
+
+  const renderThemeSwitch = () => {
     const mode = theme.current();
-    const themeSwitch = `<div class="theme-row"><span>Theme</span>
+    return `<div class="theme-row"><span>Theme</span>
         <div class="seg" role="group" aria-label="Theme">
           <button type="button" data-theme-choice="light" aria-pressed="${mode === 'light'}">Light</button>
           <button type="button" data-theme-choice="dark" aria-pressed="${mode === 'dark'}">Dark</button>
         </div></div>`;
-    $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${progress}${note}${buttons}${themeSwitch}`;
+  };
+
+  const renderSidebar = () => {
+    const lessons = lessonsOf(state.mode);
+    const note = state.mode === 'vs' && isMac() ? `<div class="platnote">${TEXT.macNote}</div>` : '';
+    $('#side').innerHTML = `<h2>${TEXT.lessons}</h2>${renderProgress(lessons)}${note}${renderLessonList(lessons)}${renderThemeSwitch()}`;
   };
 
   /* ── Typed text: green = right, red = wrong, amber block = next ──────── */
@@ -878,14 +874,15 @@
 
   /* ── Keycaps ─────────────────────────────────────────────────────────── */
 
+  /** The keys of one combo as keycaps, or a single "?" while they are hidden. */
+  const renderCaps = (parts, visible) =>
+    visible ? parts.map((part) => `<kbd>${escapeHtml(keyLabel(part))}</kbd>`).join('<b>+</b>') : '<kbd class="mask">?</kbd>';
+
   const renderKeycaps = (session, item) => {
     const visible = state.showKeys || session.revealed;
-    const groups = item.combos.map((combo, index) => {
-      const caps = visible
-        ? combo.parts.map((part) => `<kbd>${escapeHtml(keyLabel(part))}</kbd>`).join('<b>+</b>')
-        : '<kbd class="mask">?</kbd>';
-      return `<span class="grp${index < session.chord ? ' done' : ''}">${caps}</span>`;
-    });
+    const groups = item.combos.map(
+      (combo, index) => `<span class="grp${index < session.chord ? ' done' : ''}">${renderCaps(combo.parts, visible)}</span>`,
+    );
     return `<div class="caps">${groups.join('<em>then</em>')}</div>`;
   };
 
@@ -910,6 +907,9 @@
       ${statTile('stat', 'accuracy', TEXT.accuracy, `${stats.accuracy}%`)}
       ${statTile('stat', 'errors', TEXT.errors, `${stats.errors}`)}`;
   };
+
+  /** The top bar of a terminal window: three coloured buttons and a title (already escaped). */
+  const windowBar = (title) => `<div class="bar"><i></i><i></i><i></i><span>${title}</span></div>`;
 
   const renderStepBar = (session, item) => `
     <div class="task">
@@ -944,7 +944,7 @@
 
     return `${renderStepBar(session, item)}${renderStepKeys(session, item)}
       <div class="term${shakeClass(session)}">
-        <div class="bar"><i></i><i></i><i></i><span>${title}</span></div>
+        ${windowBar(title)}
         <div class="body" id="tbody"><div class="dim">${escapeHtml(intro)}</div>\n${finishedLines}${currentLine}</div>
       </div>`;
   };
@@ -959,12 +959,9 @@
   /** Keycaps for the nano save step. Where two paths are possible, both are shown with "or". */
   const renderNanoSaveKeys = (session) => {
     const visible = state.showKeys || session.revealed;
-    const options = NANO_SAVE_FLOW[session.nanoPhase].map(({ keys }) => {
-      const caps = visible
-        ? parseShortcut(keys, isMac())[0].parts.map((part) => `<kbd>${escapeHtml(keyLabel(part))}</kbd>`).join('<b>+</b>')
-        : '<kbd class="mask">?</kbd>';
-      return `<span class="grp">${caps}</span>`;
-    });
+    const options = NANO_SAVE_FLOW[session.nanoPhase].map(
+      ({ keys }) => `<span class="grp">${renderCaps(parseShortcut(keys, isMac())[0].parts, visible)}</span>`,
+    );
     return `<div class="caps">${options.join(`<em>${TEXT.or}</em>`)}</div>`;
   };
 
@@ -1005,7 +1002,7 @@
     const item = session.items[0];
     const progress = `${Math.min(session.typed.length, item.text.length)} / ${item.text.length} ${TEXT.characters}`;
     return `<div class="term${shakeClass(session)}">
-      <div class="bar"><i></i><i></i><i></i><span>${escapeHtml(session.lesson.tag)} · ${progress}</span></div>
+      ${windowBar(`${escapeHtml(session.lesson.tag)} · ${progress}`)}
       <div class="body" id="tbody">${renderTyped(item.text, session.typed, item.indents, session.lesson.lang)}</div>
     </div>`;
   };
@@ -1078,8 +1075,8 @@
     const item = session.items[session.index];
     const task =
       item.kind === 'type'
-        ? `${renderStepBar(session, item)}<div class="term mini${shakeClass(session)}"><div class="body">${renderTyped(item.text, session.typed, null, lesson.lang)}</div></div>`
-        : `${renderStepBar(session, item)}<div class="panel keystep${shakeClass(session)}">${renderKeycaps(session, item)}</div>`;
+        ? `<div class="term mini${shakeClass(session)}"><div class="body">${renderTyped(item.text, session.typed, null, lesson.lang)}</div></div>`
+        : renderStepKeys(session, item);
 
     let panes = '';
     if (session.panel) {
@@ -1088,7 +1085,7 @@
     if (lesson.view) panes += renderPreview(session);
     else if (!lesson.noOutput) panes += `<div class="vs-out"><div class="h">${TEXT.output}</div><pre>${escapeHtml(session.output)}</pre></div>`;
 
-    return `${task}<div class="vs">
+    return `${renderStepBar(session, item)}${task}<div class="vs">
       <div class="vs-bar"><span class="tab">${escapeHtml(lesson.file)}</span><span class="toast">${escapeHtml(session.toast)}</span></div>
       ${renderEditor(session, item)}${panes}</div>`;
   };
@@ -1118,7 +1115,7 @@
     const body = out.preview ? `<div class="pv demo">${out.preview}</div>` : `${command}<div class="outp">${escapeHtml(out.text)}</div>`;
     const note = out.note ? `<div class="dnote">${escapeHtml(out.note)}</div>` : '';
     return `<div class="out">
-      <div class="term mini"><div class="bar"><i></i><i></i><i></i><span>${escapeHtml(out.label ?? TEXT.output)}</span></div>
+      <div class="term mini">${windowBar(escapeHtml(out.label ?? TEXT.output))}
       <div class="body">${body}</div></div>${note}
     </div>`;
   };
@@ -1128,16 +1125,14 @@
     const isDrill = session.lesson.kind === 'drill';
     let slowest = '';
     if (isDrill) {
-      const rows = [...session.times]
-        .sort((a, b) => b.seconds - a.seconds)
+      const rows = session.times
+        .toSorted((a, b) => b.seconds - a.seconds)
         .slice(0, 3)
         .map(({ action, seconds }) => `<li><b>${escapeHtml(action)}</b> · ${seconds.toFixed(1)} s</li>`)
         .join('');
       slowest = `<div><b>${TEXT.slowest}</b><ol class="slow">${rows}</ol></div>`;
     }
-    const lessonsHere = LESSONS.filter((candidate) => candidate.mode === state.mode);
-    const position = lessonsHere.findIndex((candidate) => candidate.id === session.lesson.id);
-    const upNext = lessonsHere[(position + 1) % lessonsHere.length];
+    const upNext = nextLessonAfter(session.lesson);
     const clean = stats.accuracy >= 95;
     const nextCard =
       upNext && upNext.id !== session.lesson.id
@@ -1214,20 +1209,26 @@
      9. Events and start-up
      ══════════════════════════════════════════════════════════════════════ */
 
-  document.addEventListener('click', (event) => {
+  const onClick = (event) => {
+    const { target } = event;
+
+    // The gear opens and closes the settings menu. A click anywhere else closes it.
+    if (target.closest('#settings-btn')) settings.set(!settings.isOpen());
+    else if (settings.isOpen() && !target.closest('#settings-menu')) settings.set(false);
+
     // Links inside the HTML preview are only for show.
-    if (event.target.closest('.pv')) {
+    if (target.closest('.pv')) {
       event.preventDefault();
       return;
     }
-    const button = event.target.closest('button');
+    const button = target.closest('button');
     if (!button) return;
     const { mode, lesson, platform, action, themeChoice } = button.dataset;
 
     if (themeChoice) {
       theme.set(themeChoice);
     } else if (mode) {
-      selectLesson(state.lastLesson[mode] ?? LESSONS.find((candidate) => candidate.mode === mode).id);
+      selectLesson(state.lastLesson[mode] ?? lessonsOf(mode)[0].id);
     } else if (lesson) {
       selectLesson(lesson);
     } else if (platform) {
@@ -1237,16 +1238,14 @@
     } else if (action === 'restart') {
       selectLesson(state.session.lesson.id);
     } else if (action === 'next') {
-      const sameMode = LESSONS.filter((candidate) => candidate.mode === state.mode);
-      const position = sameMode.findIndex((candidate) => candidate.id === state.session.lesson.id);
-      selectLesson(sameMode[(position + 1) % sameMode.length].id);
+      selectLesson(nextLessonAfter(state.session.lesson).id);
     } else if (action === 'skip') {
       const { session } = state;
       const item = session.items[session.index];
       if (isKeyStep(item)) completeShortcut(session, item, true);
     }
     document.activeElement?.blur?.(); // keep Space and Enter from clicking the button again
-  });
+  };
 
   document.addEventListener('change', (event) => {
     if (event.target.id === 'skip-intro') {
@@ -1272,10 +1271,8 @@
     },
   };
 
-  document.addEventListener('click', (event) => {
-    if (event.target.closest('#settings-btn')) settings.set(!settings.isOpen());
-    else if (settings.isOpen() && !event.target.closest('#settings-menu')) settings.set(false);
-  });
+  window.addEventListener('keydown', onKeyDown, true);
+  document.addEventListener('click', onClick);
 
   // The clock in the stats row keeps running between key presses.
   setInterval(() => {
