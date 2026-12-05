@@ -1,8 +1,18 @@
 /*
- * Keys and Code: intro screen styles.
- * Author: LouisNeval
- */
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  intro.css                                       ║
+ ║                                                                  ║
+ ║  Styles for the intro screen.                                    ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
 
+/* ══════════════════════════════════════════════════════════════════════
+   1. Page blur
+   ══════════════════════════════════════════════════════════════════════ */
 /* The page blurs in from behind the intro (the class is removed by intro.js). */
 .app {
   transition: filter 0.8s ease, opacity 0.8s ease;
@@ -13,6 +23,9 @@ body.intro-on .app {
   opacity: 0.55;
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   2. Intro layer
+   ══════════════════════════════════════════════════════════════════════ */
 .intro {
   --fs: 24px;
   --lh: calc(var(--fs) * 1.75);
@@ -34,7 +47,10 @@ body.intro-on .app {
   display: block;
 }
 
-/* Terminal lines: the block is centred on three lines and slides up as lines appear. */
+/* ══════════════════════════════════════════════════════════════════════
+   3. Terminal lines
+   ══════════════════════════════════════════════════════════════════════ */
+/* The block is centred on three lines and slides up as lines appear. */
 .intro-term {
   position: absolute;
   left: 11.5vw;
@@ -76,6 +92,9 @@ body.intro-on .app {
   background: #dfe7ff;
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   4. Reduced motion
+   ══════════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   .intro {
     display: none;
