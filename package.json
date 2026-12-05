@@ -1,0 +1,12 @@
+{
+  "name": "keys-and-code",
+  "version": "1.0.0",
+  "description": "A typing trainer for programmers: terminal, SQL, editor shortcuts and code.",
+  "private": true,
+  "license": "MIT",
+  "author": "LouisNeval",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  }
+}
