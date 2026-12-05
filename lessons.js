@@ -1,19 +1,27 @@
-/**
- * Keys and Code: lesson content.
- * Author: LouisNeval
- *
- * This file holds data only. The trainer logic lives in app.js.
- *
- * Conventions:
- *  - `hint` is the instruction shown to the learner.
- *  - `win` / `mac` hold the text or shortcut for each system.
- *  - In editor lessons a "|" inside a text marks where the caret is.
- */
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  lessons.js                                      ║
+ ║                                                                  ║
+ ║  All lesson content. Data only, no trainer logic.                ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+/*
+   Conventions
+    - `hint` is the instruction shown to the learner.
+    - `win` / `mac` hold the text or shortcut for each system.
+    - In editor lessons a "|" inside a text marks where the caret is.
+*/
+
 'use strict';
 
-/* ==========================================================================
-   Builders
-   ========================================================================== */
+/* ══════════════════════════════════════════════════════════════════════
+   1. Builders
+   ══════════════════════════════════════════════════════════════════════ */
 
 /** A terminal command: the learner types it and sends it with Enter. */
 const cmd = (hint, win, { mac = win, out = '', macOut = out, cd = '', ...extra } = {}) => ({
@@ -66,9 +74,9 @@ const nanoFile = (file, content) => [
 const makeFolder = (name) => cmd('Create the folder', `mkdir ${name}`);
 const enterFolder = (name) => cmd('Go into the folder', `cd ${name}`, { cd: name });
 
-/* ==========================================================================
-   Terminal lessons
-   ========================================================================== */
+/* ══════════════════════════════════════════════════════════════════════
+   2. Terminal lessons
+   ══════════════════════════════════════════════════════════════════════ */
 
 const TERMINAL_LESSONS = [
   {
@@ -226,9 +234,9 @@ const TERMINAL_LESSONS = [
   },
 ];
 
-/* ==========================================================================
-   SQL lessons
-   ========================================================================== */
+/* ══════════════════════════════════════════════════════════════════════
+   3. SQL lessons
+   ══════════════════════════════════════════════════════════════════════ */
 
 const SQL_LESSONS = [
   {
@@ -292,9 +300,10 @@ const SQL_LESSONS = [
   },
 ];
 
-/* ==========================================================================
-   Code snippets (typed whole; indentation is filled in automatically)
-   ========================================================================== */
+/* ══════════════════════════════════════════════════════════════════════
+   4. Code snippets
+   ══════════════════════════════════════════════════════════════════════ */
+// Typed whole; indentation is filled in automatically.
 
 const CODE_SNIPPETS = [
   {
@@ -415,9 +424,10 @@ const CODE_SNIPPETS = [
   },
 ];
 
-/* ==========================================================================
-   Shortcut drill: Windows follows Visual Studio, Mac follows VS Code.
-   ========================================================================== */
+/* ══════════════════════════════════════════════════════════════════════
+   5. Shortcut drill
+   ══════════════════════════════════════════════════════════════════════ */
+// Windows follows Visual Studio, Mac follows VS Code.
 
 const SHORTCUTS = [
   shortcut('Save file', 'Ctrl+S', 'Cmd+S'),
@@ -458,9 +468,10 @@ const SHORTCUTS = [
   shortcut('Open terminal', 'Ctrl+`'),
 ];
 
-/* ==========================================================================
-   Editor lessons: type text and press shortcuts, then watch the result.
-   ========================================================================== */
+/* ══════════════════════════════════════════════════════════════════════
+   6. Editor lessons
+   ══════════════════════════════════════════════════════════════════════ */
+// Type text and press shortcuts, then watch the result.
 
 /* Indents every line of `body` by `spaces` and wraps it between two lines. */
 const indent = (body, spaces) =>
@@ -678,7 +689,7 @@ const EDITOR_LESSONS = [
     ],
   },
 
-  /* ---- Emmet: type a short abbreviation, press Tab, see the page. ---- */
+  /* ── Emmet: type a short abbreviation, press Tab, see the page ───────── */
   {
     id: 'e-html',
     title: 'Emmet: full HTML boilerplate from !',
@@ -801,6 +812,10 @@ const EDITOR_LESSONS = [
  *   preview  a small piece of HTML to show instead of text (optional)
  *   note     one line of explanation under the window (optional)
  */
+/* ══════════════════════════════════════════════════════════════════════
+   7. Program output shown after a code snippet
+   ══════════════════════════════════════════════════════════════════════ */
+
 const SNIPPET_OUTPUTS = {
   'c-py': { command: 'python fib.py', text: '[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]' },
   'c-js': {
@@ -844,6 +859,10 @@ const SNIPPET_OUTPUTS = {
  * languages without a logo, and whenever a logo fails to load.
  * `ink` is the badge text colour.
  */
+/* ══════════════════════════════════════════════════════════════════════
+   8. Language icons
+   ══════════════════════════════════════════════════════════════════════ */
+
 const LOGO_BASE = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
 
 const LANGUAGE_ICONS = {

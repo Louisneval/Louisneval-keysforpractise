@@ -1,17 +1,28 @@
-/**
- * Keys and Code: intro animation shown before the page.
- * Author: LouisNeval
- *
- * Timeline (seconds):
- *   0.0 - 0.9   a star flares up in the dark
- *   0.5 - 1.7   a glowing orbit appears around it
- *   1.5 - 1.9   the orbit collapses into a terminal prompt
- *   1.8 - 2.9   boot lines are typed: Initializing, Loading, Preparing, Ready
- *   2.9 - 3.75  glitch streaks, the intro fades, the page blurs in
- *
- * Click or press any key to skip, or tick "Skip intro" to turn it off for good.
- * Loaded before app.js so that its key listener can swallow the skip key.
- */
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  intro.js                                        ║
+ ║                                                                  ║
+ ║  The intro animation shown before the page.                      ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+/*
+   About
+   Timeline (seconds):
+     0.0 - 0.9   a star flares up in the dark
+     0.5 - 1.7   a glowing orbit appears around it
+     1.5 - 1.9   the orbit collapses into a terminal prompt
+     1.8 - 2.9   boot lines are typed: Initializing, Loading, Preparing, Ready
+     2.9 - 3.75  glitch streaks, the intro fades, the page blurs in
+
+   Click or press any key to skip, or tick "Skip intro" to turn it off for good.
+   Loaded before app.js so that its key listener can swallow the skip key.
+*/
+
 'use strict';
 
 (() => {
@@ -32,7 +43,7 @@
     /* Storage can be blocked: just play the intro. */
   }
 
-  /* ------------------------------------------------------------------ helpers */
+  /* ── Helpers ─────────────────────────────────────────────────────────── */
 
   const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
   const smooth = (x) => {
@@ -51,7 +62,7 @@
   };
   const random = seededRandom(2026);
 
-  /* ----------------------------------------------------------------- elements */
+  /* ── Elements ────────────────────────────────────────────────────────── */
 
   const overlay = document.createElement('div');
   overlay.className = 'intro';
@@ -79,7 +90,7 @@
   resize();
   window.addEventListener('resize', resize);
 
-  /* -------------------------------------------------------------------- scene */
+  /* ── Scene ───────────────────────────────────────────────────────────── */
 
   const stars = Array.from({ length: 150 }, () => ({
     x: random(),
@@ -293,7 +304,7 @@
     ctx.restore();
   };
 
-  /* ----------------------------------------------------------------- terminal */
+  /* ── Terminal ────────────────────────────────────────────────────────── */
 
   let lastMarkup = '';
 
@@ -328,7 +339,7 @@
     terminal.style.opacity = String(1 - smooth((t - 2.85) / 0.4));
   };
 
-  /* -------------------------------------------------------------------- frame */
+  /* ── Frame ───────────────────────────────────────────────────────────── */
 
   let pageRevealed = false;
 
@@ -353,7 +364,7 @@
     }
   };
 
-  /* ------------------------------------------------------------ run and skip */
+  /* ── Run and skip ────────────────────────────────────────────────────── */
 
   let startedAt = performance.now();
   let frameId = 0;

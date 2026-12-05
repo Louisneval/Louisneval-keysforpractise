@@ -1,20 +1,31 @@
-/**
- * Keys and Code: syntax highlighting for the code you type.
- * Author: LouisNeval
- *
- * `Highlight.tokenize(text, language)` looks at the code that has to be typed
- * and returns one label per character: 'kw' (keyword), 'str' (string),
- * 'com' (comment), 'num' (number), 'fn' (function call), 'type' (type name,
- * HTML attribute or CSS property) or '' (plain text).
- * It returns null for a language it does not know.
- *
- * The scanner is small on purpose. It is a regular expression per language,
- * not a real parser, which is plenty for short practice snippets.
- */
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  highlight.js                                    ║
+ ║                                                                  ║
+ ║  Syntax colours for the code you type.                           ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+/*
+   About
+   `Highlight.tokenize(text, language)` looks at the code that has to be typed
+   and returns one label per character: 'kw' (keyword), 'str' (string),
+   'com' (comment), 'num' (number), 'fn' (function call), 'type' (type name,
+   HTML attribute or CSS property) or '' (plain text).
+   It returns null for a language it does not know.
+
+   The scanner is small on purpose. It is a regular expression per language,
+   not a real parser, which is plenty for short practice snippets.
+*/
+
 'use strict';
 
 const Highlight = (() => {
-  /* ------------------------------------------------------------ patterns */
+  /* ── Patterns ────────────────────────────────────────────────────────── */
 
   const DOUBLE_QUOTED = /"(?:\\.|[^"\\\n])*"/.source;
   const SINGLE_QUOTED = /'(?:\\.|[^'\\\n])*'/.source;
@@ -28,7 +39,7 @@ const Highlight = (() => {
   const NUMBER = /\b\d[\w.]*/.source;
   const WORD = /[A-Za-z_]\w*/.source;
 
-  /* ------------------------------------------------------------ keywords */
+  /* ── Keywords ────────────────────────────────────────────────────────── */
 
   const words = (list) => new Set(list.split(' '));
 
@@ -71,7 +82,7 @@ const Highlight = (() => {
     ),
   };
 
-  /* ----------------------------------------------------------- languages */
+  /* ── Languages ───────────────────────────────────────────────────────── */
 
   /**
    * `groups` are the named parts of the pattern, in priority order.
@@ -136,7 +147,7 @@ const Highlight = (() => {
     return '';
   };
 
-  /* ------------------------------------------------------------ tokenize */
+  /* ── Tokenize ────────────────────────────────────────────────────────── */
 
   const cache = new Map();
 
