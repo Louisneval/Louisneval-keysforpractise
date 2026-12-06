@@ -178,6 +178,19 @@
   })();
 
   /* Terminal and editor lessons differ per system, so their records are kept per system. */
+  /**
+   * The finished result of a lesson. Terminal and editor lessons are saved per system (the commands
+   * differ), but a lesson done on one system still counts as done on the other, so progress does not vanish
+   * when the Windows/Mac switch is flipped.
+   */
+  const finishedResult = (lesson) => {
+    const own = bestResults[bestKey(lesson)];
+    if (own || (lesson.mode !== 'term' && lesson.mode !== 'vs')) return own;
+    const otherPlatform = state.platform === 'mac' ? 'win' : 'mac';
+    const other = bestResults[`${lesson.id}|${otherPlatform}`];
+    return other && { ...other, fromOtherSystem: otherPlatform === 'mac' ? 'Mac' : 'Windows' };
+  };
+
   const bestKey = (lesson) => (lesson.mode === 'term' || lesson.mode === 'vs' ? `${lesson.id}|${state.platform}` : lesson.id);
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -773,7 +786,7 @@
     '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5l3 3 6-7"/></svg>';
 
   /** A lesson counts as completed once it has been finished with at least one typed key (skipping everything records nothing). */
-  const isCompleted = (lesson) => Boolean(bestResults[bestKey(lesson)]);
+  const isCompleted = (lesson) => Boolean(finishedResult(lesson));
 
   const renderProgress = (lessons) => {
     const doneCount = lessons.filter(isCompleted).length;
@@ -785,9 +798,9 @@
   };
 
   const renderLessonButton = (lesson) => {
-    const best = bestResults[bestKey(lesson)];
+    const best = finishedResult(lesson);
     const status = best
-      ? `<small class="status done">${TEXT.doneLabel} · ${best.speed} WPM · ${formatTime(best.seconds)}</small>`
+      ? `<small class="status done">${TEXT.doneLabel} · ${best.speed} WPM · ${formatTime(best.seconds)}${best.fromOtherSystem ? ` · on ${best.fromOtherSystem}` : ''}</small>`
       : `<small class="status">${TEXT.notStarted}</small>`;
     const mark = best ? `<span class="check" aria-hidden="true">${CHECK_ICON}</span>` : '';
     const current = lesson.id === state.session?.lesson.id ? ' aria-current="true"' : '';

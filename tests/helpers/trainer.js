@@ -150,6 +150,8 @@ const createTrainer = ({ saved = new Map() } = {}) => {
     typeLine,
     /** The HTML of the lesson area. */
     stage: () => elements['#stage'].innerHTML,
+    /** The HTML of the lesson list. */
+    sidebar: () => elements['#side'].innerHTML,
     session: () => state.session,
 
     /** Plays a whole lesson without a mistake. `nanoKeys` is the way the nano save step is answered. */
