@@ -588,8 +588,7 @@ const FORMATTED_SOURCE = [
 
 const COLLAPSED_SOURCE = 'using System;\n\nclass Program\n{\n    static void Main() { ... }\n}';
 
-const SAVE_TOAST = 'File saved';
-const saveStep = (file) => key('Ctrl+S', 'Cmd+S', 'Save the file', { toast: `${file} saved` });
+const saveStep = (file) => key('Ctrl+S', 'Cmd+S', 'Save the file', { toast: `${file} saved`, save: true });
 const expandStep = (set, extra = {}) => key('Tab', 'Tab', 'Expand the abbreviation', { set, ...extra });
 
 const EDITOR_LESSONS = [
@@ -604,7 +603,7 @@ const EDITOR_LESSONS = [
       key('Tab', 'Tab', 'Expand the snippet', { set: csharpMain('Console.WriteLine(|);') }),
       typeText('"Hello, World!"', 'Type the text inside the parentheses'),
       key('Ctrl+K Ctrl+D', 'Alt+Shift+F', 'Format the document', { toast: 'Document formatted' }),
-      key('Ctrl+S', 'Cmd+S', 'Save the file', { toast: 'Program.cs saved' }),
+      saveStep('Program.cs'),
       key('Ctrl+F5', 'Ctrl+F5', 'Run without debugging', { out: 'Hello, World!' }),
     ],
   },
@@ -618,9 +617,9 @@ const EDITOR_LESSONS = [
       typeText('int a = 5;\ncw', 'Type the declaration, Enter and the cw snippet'),
       key('Tab', 'Tab', 'Expand the snippet', { set: csharpMain('int a = 5;\nConsole.WriteLine(|);') }),
       typeText('a * 2', 'Print the doubled value'),
-      key('Ctrl+Shift+B', 'Cmd+Shift+B', 'Build the solution', { toast: 'Build succeeded, 0 errors' }),
+      key('Ctrl+Shift+B', 'Cmd+Shift+B', 'Build the solution', { toast: 'Build succeeded, 0 errors', out: '1>Build started...\n========== Build: 1 succeeded, 0 failed ==========' }),
       key('F5', 'F5', 'Start debugging', { out: '10', toast: 'Debugging started' }),
-      key('Shift+F5', 'Shift+F5', 'Stop debugging', { toast: 'Debugging stopped' }),
+      key('Shift+F5', 'Shift+F5', 'Stop debugging', { toast: 'Debugging stopped', out: 'The program has exited with code 0.' }),
     ],
   },
   {
@@ -636,7 +635,7 @@ const EDITOR_LESSONS = [
       key('Ctrl+K Ctrl+U', 'Cmd+/', 'Uncomment the line', { set: csharpMain('var y = 2;|\nvar x = 1;') }),
       key('Ctrl+Shift+L', 'Cmd+Shift+K', 'Delete the line', { set: csharpMain('|var x = 1;') }),
       key('Ctrl+Z', 'Cmd+Z', 'Bring the line back', { set: csharpMain('var y = 2;|\nvar x = 1;') }),
-      key('Ctrl+S', 'Cmd+S', 'Save the file', { toast: SAVE_TOAST }),
+      saveStep('Program.cs'),
     ],
   },
   {
@@ -716,7 +715,7 @@ const EDITOR_LESSONS = [
       key('Ctrl+K Ctrl+D', 'Alt+Shift+F', 'Format the messy document', { set: FORMATTED_SOURCE, toast: 'Document formatted' }),
       key('Ctrl+M Ctrl+O', 'Cmd+K Cmd+0', 'Collapse everything to definitions', { set: COLLAPSED_SOURCE, toast: 'Collapsed' }),
       key('Ctrl+M Ctrl+L', 'Cmd+K Cmd+J', 'Expand everything back', { set: FORMATTED_SOURCE, toast: 'Expanded' }),
-      key('Ctrl+S', 'Cmd+S', 'Save the file', { toast: SAVE_TOAST }),
+      saveStep('Program.cs'),
     ],
   },
 

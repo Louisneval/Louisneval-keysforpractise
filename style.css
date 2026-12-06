@@ -782,8 +782,34 @@ input:focus-visible {
     border-top: 2px solid var(--t-amber);
   }
 
+  .dirty {
+    margin-left: 8px;
+    color: var(--t-amber);
+  }
+
   .toast {
     color: var(--t-ok);
+  }
+}
+
+/* One quick glow when a shortcut with a message has just run. */
+.vs.pulse {
+  animation: vs-glow 0.7s ease-out;
+}
+
+@keyframes vs-glow {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-ok) 70%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs.pulse {
+    animation: none;
   }
 }
 
