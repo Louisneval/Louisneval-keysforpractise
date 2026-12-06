@@ -168,25 +168,39 @@
      4. Views: the list and one lesson
      ══════════════════════════════════════════════════════════════════════ */
 
-  const findLesson = (id) => LEARN_LESSONS.find((lesson) => lesson.id === id);
+  /** A lesson that can be opened. Announcements (`soon`) have nothing to open. */
+  const findLesson = (id) => LEARN_LESSONS.find((lesson) => lesson.id === id && !lesson.soon);
+
+  const renderCard = (lesson, number, done) => {
+    const body = `
+      <span class="number">${number}</span>
+      <div class="lesson-body">
+        <h3>${escapeHtml(lesson.title)}</h3>
+        <p>${inline(lesson.summary)}</p>
+      </div>`;
+    if (lesson.soon) return `<li><div class="lesson-card soon">${body}<span class="chip">Coming soon</span></div></li>`;
+    const chip = done[lesson.id] ? '<span class="chip done">Done</span>' : `<span class="chip">${lesson.minutes} min</span>`;
+    return `<li><a class="lesson-card" href="#${lesson.id}">${body}${chip}</a></li>`;
+  };
+
+  const renderCategory = (category, done) => {
+    const lessons = LEARN_LESSONS.filter((lesson) => lesson.category === category.id);
+    const ready = lessons.filter((lesson) => !lesson.soon);
+    const finished = ready.filter((lesson) => done[lesson.id]).length;
+    const count = ready.length ? `${finished}/${ready.length} done` : 'Coming soon';
+    return `
+      <section class="category">
+        <header class="category-head">
+          <div><h2>${escapeHtml(category.title)}</h2><p>${escapeHtml(category.summary)}</p></div>
+          <span class="count">${count}</span>
+        </header>
+        <ol class="lesson-list">${lessons.map((lesson, index) => renderCard(lesson, index + 1, done)).join('')}</ol>
+      </section>`;
+  };
 
   const renderList = () => {
     const done = progress.read();
-    return `
-      <h2 class="section-title">Lessons</h2>
-      <ol class="lesson-list">
-        ${LEARN_LESSONS.map(
-          (lesson, index) => `
-          <li><a class="lesson-card" href="#${lesson.id}">
-            <span class="number">${index + 1}</span>
-            <div class="lesson-body">
-              <h3>${escapeHtml(lesson.title)}</h3>
-              <p>${inline(lesson.summary)}</p>
-            </div>
-            <span class="chip${done[lesson.id] ? ' done' : ''}">${done[lesson.id] ? 'Done' : `${lesson.minutes} min`}</span>
-          </a></li>`,
-        ).join('')}
-      </ol>`;
+    return LEARN_CATEGORIES.map((category) => renderCategory(category, done)).join('');
   };
 
   const renderLesson = (lesson) => `
