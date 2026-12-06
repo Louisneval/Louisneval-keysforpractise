@@ -121,6 +121,21 @@
       <p class="press-enter">Press Enter to run it.</p>
     </section>`;
 
+  /** A line of code with a gap: the learner types the name that fits. */
+  const renderRename = ({ heading, prompt, before, after, placeholder }, index) => `
+    <section class="lesson-step try" data-try="${index}">
+      <h3>${inline(heading)}</h3>
+      <p>${inline(prompt)}</p>
+      <form class="snippet try-form">
+        <div class="snippet-bar"><i></i><i></i><i></i><span>names.js</span></div>
+        <label class="code-line">
+          <span>${escapeHtml(before)}</span><input type="text" class="try-input rename-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="${escapeHtml(placeholder)}" aria-label="Name for the variable"><span>${escapeHtml(after)}</span>
+        </label>
+        <pre class="term-out" aria-live="polite"></pre>
+      </form>
+      <p class="press-enter">Press Enter to check it.</p>
+    </section>`;
+
   const renderRemember = ({ text }) => `
     <aside class="remember">
       <img src="assets/mascot.webp" width="96" height="126" alt="">
@@ -134,6 +149,7 @@
     github: renderGithub,
     quiz: renderQuiz,
     try: renderTry,
+    rename: renderRename,
     remember: renderRemember,
   };
 
@@ -204,16 +220,21 @@
   };
 
   /** What the mock terminal prints after the command. */
-  const terminalOutput = (result) =>
-    result.ok
+  const terminalOutput = (result, step) => {
+    if (step.type === 'rename') {
+      if (!result.ok) return `<span class="t-hint">hint: ${escapeHtml(result.message)}</span>`;
+      return `<span class="t-git">${escapeHtml(step.before + result.name + step.after)}</span>\n<span class="t-ok"># ${escapeHtml(result.message)}</span>`;
+    }
+    return result.ok
       ? `<span class="t-git">[main ${fakeHash(result.subject)}] ${escapeHtml(result.subject)}</span>\n<span class="t-git"> 1 file changed, 2 insertions(+)</span>\n<span class="t-ok"># ${escapeHtml(result.message)}</span>`
       : `<span class="t-hint">hint: ${escapeHtml(result.message)}</span>`;
+  };
 
   const submitTry = (form) => {
     const section = form.closest('.try');
     const lesson = findLesson(form.closest('[data-lesson]').dataset.lesson);
     const step = lesson.steps[Number(section.dataset.try)];
-    form.querySelector('.term-out').innerHTML = terminalOutput(step.check(form.querySelector('.try-input').value));
+    form.querySelector('.term-out').innerHTML = terminalOutput(step.check(form.querySelector('.try-input').value), step);
   };
 
   const finishLesson = (button) => {

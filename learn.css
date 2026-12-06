@@ -397,6 +397,30 @@ a.lesson-card {
   }
 }
 
+/* A line of code with an input in the middle. */
+.code-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 14px 16px 6px;
+  color: var(--t-ink);
+  font: 0.9rem/1.7 var(--mono);
+  white-space: pre;
+  cursor: text;
+
+  & .rename-input {
+    flex: none;
+    field-sizing: content;
+    min-width: 8ch;
+    margin: 0 2px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--t-line);
+    color: var(--t-amber);
+    font: inherit;
+  }
+}
+
 .try-form:focus-within {
   border-color: var(--accent);
 }
