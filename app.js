@@ -191,6 +191,9 @@
     '.': 'Period', ',': 'Comma', '-': 'Minus', '`': 'Backquote', '/': 'Slash',
   };
 
+  /** Symbol keys sit in different places on different keyboards ("/" is Shift+7 on a Finnish one), so they are matched by the character they type. */
+  const SYMBOL_CHARS = { '.': ['.', '>'], ',': [',', '<'], '-': ['-', '_'], '/': ['/', '?'], '`': ['`', '~'] };
+
   const KEY_LABELS = { Up: '↑', Down: '↓', Left: '←', Right: '→' };
   const MAC_KEY_LABELS = {
     Cmd: '⌘ Cmd', Alt: '⌥ Option', Shift: '⇧ Shift', Ctrl: '⌃ Control', Enter: '↩ Return', Tab: '⇥ Tab',
@@ -207,7 +210,7 @@
   const parseShortcut = (spec, forMac) =>
     spec.split(' ').map((chord) => {
       const parts = chord.split('+');
-      const combo = { ctrl: false, cmd: false, shift: false, alt: false, code: '', parts, forMac };
+      const combo = { ctrl: false, cmd: false, shift: false, alt: false, code: '', symbol: '', parts, forMac };
       for (const part of parts) {
         if (part === 'Ctrl') combo.ctrl = true;
         else if (part === 'Cmd') combo.cmd = true;
@@ -217,15 +220,21 @@
         else if (/^[0-9]$/.test(part)) combo.code = `Digit${part}`;
         else if (/^F\d+$/.test(part)) combo.code = part;
         else combo.code = KEY_CODES[part] ?? part;
+        if (SYMBOL_CHARS[part]) combo.symbol = part;
       }
       return combo;
     });
 
   const matchesCombo = (event, combo) => {
-    if (event.shiftKey !== combo.shift || event.altKey !== combo.alt || event.code !== combo.code) return false;
+    if (event.altKey !== combo.alt) return false;
     // On Mac, Cmd and Control are different keys. On Windows, Ctrl (or Cmd) counts as Ctrl.
-    if (combo.forMac) return event.metaKey === combo.cmd && event.ctrlKey === combo.ctrl;
-    return (event.ctrlKey || event.metaKey) === combo.ctrl;
+    const modifiersMatch = combo.forMac
+      ? event.metaKey === combo.cmd && event.ctrlKey === combo.ctrl
+      : (event.ctrlKey || event.metaKey) === combo.ctrl;
+    if (!modifiersMatch) return false;
+    if (event.code === combo.code && event.shiftKey === combo.shift) return true;
+    // A symbol typed by whatever keys the layout needs, Shift included.
+    return Boolean(combo.symbol) && event.key === SYMBOL_CHARS[combo.symbol][combo.shift ? 1 : 0];
   };
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -316,6 +325,8 @@
     base: lesson.base ?? '', // editor text, "|" marks the caret
     output: '',
     toast: '',
+    pulse: false, // true for one render after a shortcut that shows a message
+    dirty: false, // unsaved changes in the editor
     breakpoints: [],
     currentLine: 0,
     panel: null, // extra panel under the editor (Locals, References...)
@@ -413,6 +424,7 @@
       }
     } else if (kind === 'vs') {
       session.base = insertAtCaret(session.base, item.text);
+      session.dirty = true;
     }
     advance(session);
   };
@@ -466,11 +478,16 @@
 
   /** What a shortcut does on screen: editor text, highlights, panels, output. */
   const applyEffects = (session, item) => {
-    if (item.set !== undefined) session.base = item.set;
+    if (item.set !== undefined) {
+      session.base = item.set;
+      session.dirty = true;
+    }
+    if (item.save) session.dirty = false;
     if (item.breakpoints !== undefined) session.breakpoints = item.breakpoints;
     if (item.currentLine !== undefined) session.currentLine = item.currentLine;
     if (item.panel !== undefined) session.panel = item.panel;
     session.toast = item.toast ?? '';
+    session.pulse = Boolean(item.toast);
     if (item.out) session.output += (session.output ? '\n' : '') + item.out;
     applyNanoEffects(session, item);
   };
@@ -1057,8 +1074,12 @@
     if (lesson.view) panes += renderPreview(session);
     else if (!lesson.noOutput) panes += `<div class="vs-out"><div class="h">${TEXT.output}</div><pre>${escapeHtml(session.output)}</pre></div>`;
 
-    return `${renderStepBar(session, item)}${task}<div class="vs">
-      <div class="vs-bar"><span class="tab">${escapeHtml(lesson.file)}</span><span class="toast">${escapeHtml(session.toast)}</span></div>
+    const pulse = session.pulse;
+    session.pulse = false; // the glow plays once, not on every key press
+    const unsaved = session.dirty ? '<span class="dirty" title="Unsaved changes" aria-label="Unsaved changes">●</span>' : '';
+    const toast = session.toast ? `<span class="toast">✓ ${escapeHtml(session.toast)}</span>` : '<span class="toast"></span>';
+    return `${renderStepBar(session, item)}${task}<div class="vs${pulse ? ' pulse' : ''}">
+      <div class="vs-bar"><span class="tab">${escapeHtml(lesson.file)}${unsaved}</span>${toast}</div>
       ${renderEditor(session, item)}${panes}</div>`;
   };
 

@@ -144,6 +144,8 @@ const createTrainer = ({ saved = new Map() } = {}) => {
     saved,
     select: selectLesson,
     press,
+    /** Sends a key event as it is, for keyboards that differ from a US one. */
+    pressRaw: (fields) => onKeyDown(keyEvent(fields)),
     type,
     typeLine,
     /** The HTML of the lesson area. */
