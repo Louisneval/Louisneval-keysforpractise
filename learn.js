@@ -79,12 +79,23 @@
     return `<div class="compare">${column('bad', 'Not like this', bad)}${column('good', 'Like this', good)}</div>`;
   };
 
+  /** A shuffled copy, so the right answer is not always in the same place. */
+  const shuffled = (list) => {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  /** Options are shown in random order; data-option keeps the position in the lesson data. */
   const renderQuiz = ({ question, options }, index) => `
     <section class="lesson-step quiz" data-quiz="${index}">
       <h3>${inline(question)}</h3>
       <div class="options">
-        ${options
-          .map((option, optionIndex) => `<button type="button" class="option" data-option="${optionIndex}">${inline(option.text)}</button>`)
+        ${shuffled(options.map((option, position) => ({ option, position })))
+          .map(({ option, position }) => `<button type="button" class="option" data-option="${position}">${inline(option.text)}</button>`)
           .join('')}
       </div>
       <p class="answer" aria-live="polite"></p>

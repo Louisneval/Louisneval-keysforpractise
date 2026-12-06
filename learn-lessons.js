@@ -283,7 +283,7 @@ const LEARN_LESSONS = [
       {
         type: 'rename',
         heading: 'Try it',
-        prompt: 'This line counts the active users. Give the variable a good name.',
+        prompt: 'This line counts the active users. Type a good name in the gap and press Enter.',
         before: 'const ',
         after: ' = users.filter((user) => user.isActive).length;',
         placeholder: 'name',
