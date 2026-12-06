@@ -26,23 +26,39 @@ const STEP_TYPES = ['text', 'code', 'compare', 'github', 'quiz', 'try', 'rename'
    1. Lesson data
    ══════════════════════════════════════════════════════════════════════ */
 
-test('lesson ids are unique and every lesson has a title and a summary', () => {
+const READY = LEARN_LESSONS.filter(({ soon }) => !soon);
+
+test('lesson ids are unique and every lesson has a category, a title and a summary', () => {
   const ids = LEARN_LESSONS.map(({ id }) => id);
   assert.equal(new Set(ids).size, ids.length);
+  const categories = LEARN_CATEGORIES.map(({ id }) => id);
   for (const lesson of LEARN_LESSONS) {
+    assert.ok(categories.includes(lesson.category), `${lesson.id} has an unknown category`);
     assert.ok(lesson.title && lesson.summary, `${lesson.id} needs a title and a summary`);
-    assert.ok(lesson.minutes > 0, `${lesson.id} needs a reading time`);
   }
 });
 
+test('ready lessons have steps and a reading time, announcements have neither', () => {
+  for (const lesson of READY) {
+    assert.ok(lesson.steps.length > 0 && lesson.minutes > 0, `${lesson.id} is not ready`);
+  }
+  for (const lesson of LEARN_LESSONS.filter(({ soon }) => soon)) {
+    assert.equal(lesson.steps, undefined, `${lesson.id} says coming soon but has steps`);
+  }
+});
+
+test('every category has at least one lesson, ready or announced', () => {
+  for (const { id } of LEARN_CATEGORIES) assert.ok(LEARN_LESSONS.some(({ category }) => category === id), id);
+});
+
 test('every step has a known type', () => {
-  for (const lesson of LEARN_LESSONS) {
+  for (const lesson of READY) {
     for (const step of lesson.steps) assert.ok(STEP_TYPES.includes(step.type), `${lesson.id}: unknown step type ${step.type}`);
   }
 });
 
 test('every quiz has exactly one right answer and a reason for each option', () => {
-  for (const lesson of LEARN_LESSONS) {
+  for (const lesson of READY) {
     for (const quiz of lesson.steps.filter(({ type }) => type === 'quiz')) {
       assert.equal(quiz.options.filter(({ correct }) => correct).length, 1, quiz.question);
       for (const option of quiz.options) assert.ok(option.why, `${quiz.question}: an option has no reason`);

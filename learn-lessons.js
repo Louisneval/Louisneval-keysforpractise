@@ -12,6 +12,7 @@
 
 /*
    How a lesson is written
+    - A lesson belongs to a `category` (see LEARN_CATEGORIES).
     - A lesson is a list of steps. Each step has a `type`:
         text      a heading, paragraphs (`body`) and bullet points (`list`)
         code      a dark block with a `label` and the `text` to show
@@ -76,12 +77,25 @@ const checkName = (input) => {
 };
 
 /* ══════════════════════════════════════════════════════════════════════
-   2. Lessons
+   2. Categories
+   ══════════════════════════════════════════════════════════════════════ */
+
+const LEARN_CATEGORIES = [
+  { id: 'clean', title: 'Clean coding', summary: 'Code that other people can read.' },
+  { id: 'git', title: 'Git habits', summary: 'A history you will be happy to read later.' },
+  { id: 'reading', title: 'Reading and fixing code', summary: 'What to do when something does not work.' },
+];
+
+/* ══════════════════════════════════════════════════════════════════════
+   3. Lessons
+   A lesson with `soon: true` is only an announcement: it has no steps yet.
+   ══════════════════════════════════════════════════════════════════════
    ══════════════════════════════════════════════════════════════════════ */
 
 const LEARN_LESSONS = [
   {
     id: 'commit',
+    category: 'git',
     title: 'Write a clean commit',
     summary: 'A good subject line, and why you sometimes use `-m` more than once.',
     minutes: 5,
@@ -203,6 +217,7 @@ const LEARN_LESSONS = [
   },
   {
     id: 'names',
+    category: 'clean',
     title: 'Name things clearly',
     summary: 'Names that explain themselves, so you need fewer comments.',
     minutes: 5,
@@ -295,4 +310,17 @@ const LEARN_LESSONS = [
       },
     ],
   },
+  /* ── Coming soon ─────────────────────────────────────────────────────── */
+  { id: 'functions', category: 'clean', soon: true, title: 'Keep functions small', summary: 'One function, one job.' },
+  { id: 'comments', category: 'clean', soon: true, title: 'Comments: when and when not', summary: 'Say why, not what.' },
+  { id: 'repeat', category: 'clean', soon: true, title: "Don't repeat yourself", summary: 'And when a little copying is fine.' },
+  { id: 'errors', category: 'clean', soon: true, title: 'Error messages that help', summary: 'Tell the reader what went wrong and what to do.' },
+  { id: 'readme', category: 'clean', soon: true, title: 'A good README', summary: 'So a newcomer can start in a minute.' },
+  { id: 'small-commits', category: 'git', soon: true, title: 'Small commits', summary: 'When to split one change into two.' },
+  { id: 'branches', category: 'git', soon: true, title: 'Branches and pull requests', summary: 'Names, size, and a description people read.' },
+  { id: 'gitignore', category: 'git', soon: true, title: 'What not to commit', summary: '.gitignore, secrets and big files.' },
+  { id: 'revert-reset', category: 'git', soon: true, title: 'Undo safely', summary: '`revert` or `reset`, and when each is right.' },
+  { id: 'errors-read', category: 'reading', soon: true, title: 'Read an error message', summary: 'The answer is usually in the first lines.' },
+  { id: 'debugging', category: 'reading', soon: true, title: 'Debug step by step', summary: 'Guess, test, repeat, without panic.' },
+  { id: 'ask', category: 'reading', soon: true, title: 'Ask a good question', summary: 'A small example gets you an answer faster.' },
 ];
