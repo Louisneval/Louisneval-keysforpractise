@@ -11,10 +11,11 @@
 */
 
 /*
-   Conventions
-    - `hint` is the instruction shown to the learner.
-    - `win` / `mac` hold the text or shortcut for each system.
-    - In editor lessons a "|" inside a text marks where the caret is.
+   How a lesson step is written
+    - `hint`      the short task shown next to the step number, for example
+                  "Create the folder" in "Step 1 of 8".
+    - `win`/`mac` what to type (or which shortcut to press) on each system.
+    - `|`         in editor lessons, marks where the caret sits in the text.
 */
 
 'use strict';
@@ -197,6 +198,83 @@ const TERMINAL_LESSONS = [
         out: '[main (root-commit) 3f2a1b9] first commit\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md',
       }),
       cmd('View the history', 'git log --oneline', { out: '3f2a1b9 (HEAD -> main) first commit' }),
+    ],
+  },
+  {
+    id: 'git-branch',
+    title: 'Git: branches and merge',
+    tag: 'Git',
+    steps: [
+      makeFolder('blog'),
+      enterFolder('blog'),
+      cmd('Create the repository', 'git init', {
+        out: 'Initialized empty Git repository in C:/dev/blog/.git/',
+        macOut: 'Initialized empty Git repository in /Users/you/dev/blog/.git/',
+      }),
+      ...nanoFile('home.txt', 'Welcome'),
+      cmd('Stage everything', 'git add .'),
+      cmd('Make a commit', 'git commit -m "add home page"', {
+        out: '[main (root-commit) 9d4e7a1] add home page\n 1 file changed, 1 insertion(+)\n create mode 100644 home.txt',
+      }),
+      cmd('Start a new branch', 'git switch -c about-page', { out: "Switched to a new branch 'about-page'" }),
+      ...nanoFile('about.txt', 'About me'),
+      cmd('Stage everything', 'git add .'),
+      cmd('Commit on the branch', 'git commit -m "add about page"', {
+        out: '[about-page 5b8c2f0] add about page\n 1 file changed, 1 insertion(+)\n create mode 100644 about.txt',
+      }),
+      cmd('Go back to main', 'git switch main', { out: "Switched to branch 'main'" }),
+      cmd('Merge the branch', 'git merge about-page', {
+        out: 'Updating 9d4e7a1..5b8c2f0\nFast-forward\n about.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 about.txt',
+      }),
+      cmd('View the history', 'git log --oneline', {
+        out: '5b8c2f0 (HEAD -> main, about-page) add about page\n9d4e7a1 add home page',
+      }),
+    ],
+  },
+  {
+    id: 'git-undo',
+    title: 'Git: undo mistakes',
+    tag: 'Git',
+    steps: [
+      makeFolder('notes'),
+      enterFolder('notes'),
+      cmd('Create the repository', 'git init', {
+        out: 'Initialized empty Git repository in C:/dev/notes/.git/',
+        macOut: 'Initialized empty Git repository in /Users/you/dev/notes/.git/',
+      }),
+      ...nanoFile('draft.txt', 'secret'),
+      cmd('Stage the file', 'git add draft.txt'),
+      cmd('Check the status', 'git status', {
+        out: 'On branch main\n\nNo commits yet\n\nChanges to be committed:\n  (use "git rm --cached <file>..." to unstage)\n\tnew file:   draft.txt',
+      }),
+      cmd('Unstage it', 'git restore --staged draft.txt'),
+      cmd('Stage it again', 'git add .'),
+      cmd('Make a commit', 'git commit -m "save draft"', {
+        out: '[main (root-commit) 3c7f1d2] save draft\n 1 file changed, 1 insertion(+)\n create mode 100644 draft.txt',
+      }),
+      cmd('Undo that commit safely', 'git revert HEAD --no-edit', {
+        out: '[main 8a1e4b6] Revert "save draft"\n 1 file changed, 1 deletion(-)\n delete mode 100644 draft.txt',
+      }),
+      cmd('View the history', 'git log --oneline', {
+        out: '8a1e4b6 (HEAD -> main) Revert "save draft"\n3c7f1d2 save draft',
+      }),
+    ],
+  },
+  {
+    id: 'docker',
+    title: 'Docker: build and run',
+    tag: 'Docker',
+    steps: [
+      makeFolder('hello-docker'),
+      enterFolder('hello-docker'),
+      ...nanoFile('Dockerfile', 'FROM node:22\nCMD ["node", "-v"]'),
+      cmd('Build the image', 'docker build -t hello .', {
+        out: '[+] Building 4.2s (5/5) FINISHED\n => exporting to image\n => => naming to docker.io/library/hello',
+      }),
+      cmd('Run a container', 'docker run hello', { out: 'v22.11.0' }),
+      cmd('List your images', 'docker images', {
+        out: 'REPOSITORY   TAG       IMAGE ID       SIZE\nhello        latest    7e2b9c4d1a3f   1.1GB',
+      }),
     ],
   },
   {
@@ -877,6 +955,7 @@ const LANGUAGE_ICONS = {
   git: { text: 'Git', color: '#e0533d', logo: 'git/git-original.svg' },
   pip: { text: 'pip', color: '#4a9360' },
   npm: { text: 'npm', color: '#c53a32', logo: 'npm/npm-original-wordmark.svg' },
+  docker: { text: 'Dk', color: '#2a8ad6', logo: 'docker/docker-original.svg' },
   sql: { text: 'SQL', color: '#3a90a6' },
   html: { text: '</>', color: '#e2662f', logo: 'html5/html5-original.svg' },
   css: { text: '{ }', color: '#3d82dc', logo: 'css3/css3-original.svg' },
