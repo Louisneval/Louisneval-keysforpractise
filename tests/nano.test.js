@@ -83,3 +83,23 @@ test('Esc skips the save step and the file is still saved', () => {
   trainer.typeLine('cat hello.py');
   assert.match(trainer.stage(), /print\(/);
 });
+
+/* ══════════════════════════════════════════════════════════════════════
+   4. Tab for indentation
+   ══════════════════════════════════════════════════════════════════════ */
+
+test('Tab types the four spaces of an indent in one key press', () => {
+  const trainer = createTrainer();
+  trainer.select('t-c');
+  for (const line of ['mkdir hello', 'cd hello', 'nano hello.c']) trainer.typeLine(line);
+  trainer.type('#include <stdio.h>\n\nint main() {\n');
+
+  const session = trainer.session();
+  const before = session.typed.length;
+  trainer.press('Tab');
+  assert.equal(session.typed.length, before + 4);
+  assert.equal(session.errors, 0);
+
+  trainer.press('Tab'); // the next character is not a space: nothing happens
+  assert.equal(session.typed.length, before + 4);
+});
