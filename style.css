@@ -918,7 +918,7 @@ input:focus-visible {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   8. Keycaps, drill and panels
+   8. Keycaps and panels
    ══════════════════════════════════════════════════════════════════════ */
 kbd {
   font: 700 1rem var(--mono);
@@ -982,40 +982,9 @@ kbd.mask {
   gap: 12px;
 }
 
-.drill {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 24px 22px;
-}
-
-.prog {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--soft);
-  overflow: hidden;
-
-  & i {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-  }
-}
-
-.ddesc {
-  font-size: clamp(1.4rem,3.4vw,2rem);
-  font-weight: 700;
-  letter-spacing: -.01em;
-  text-wrap: balance;
-}
-
 .dnote {
   color: var(--muted);
   font-size: 0.9rem;
-}
-
-.drill .caps kbd {
-  font-size: 1.25rem;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1156,17 +1125,6 @@ kbd.mask {
 
   & b {
     font: 700 1.8rem var(--mono);
-  }
-}
-
-.slow {
-  margin: 0;
-  padding-left: 1.2em;
-  color: var(--muted);
-
-  & b {
-    color: var(--ink);
-    font-weight: 500;
   }
 }
 

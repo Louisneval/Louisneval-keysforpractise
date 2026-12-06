@@ -52,8 +52,8 @@ test('skipping every step is not practice', (context) => {
   context.mock.timers.enable({ apis: ['Date'], now: START });
   const trainer = createTrainer();
 
-  trainer.select('v-drill');
-  for (let step = 0; step < 12; step++) trainer.press('Esc');
+  trainer.select('v-debug'); // a lesson made only of shortcut steps
+  for (let guard = 0; !trainer.session().done && guard < 100; guard++) trainer.press('Esc');
 
   assert.ok(trainer.session().done);
   assert.equal(trainer.saved.has('kk-streak'), false);

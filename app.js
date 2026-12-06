@@ -26,7 +26,6 @@
      1. Helpers
      ══════════════════════════════════════════════════════════════════════ */
 
-  const DRILL_LENGTH = 12; // shortcuts per drill round
   const REVEAL_DELAY_MS = 4000; // hidden keycaps appear after this long
   const EXTRA_CHARS_ALLOWED = 3; // typing past the end of the target is capped
 
@@ -34,15 +33,6 @@
 
   const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
-
-  const shuffle = (list) => {
-    const copy = [...list];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  };
 
   /** "t-py" and "c-py" both become "py": the lesson id without its tab prefix. */
   const baseId = (id) => id.replace(/^[a-z]+-/, '');
@@ -84,7 +74,6 @@
     notStarted: 'Not started',
     time: 'Time',
     speed: 'Speed, WPM',
-    rate: 'Shortcuts/min',
     accuracy: 'Accuracy',
     errors: 'Errors',
     restart: 'Restart',
@@ -103,20 +92,15 @@
     nextUp: 'Next up',
     lowAccuracy: 'Accuracy is below 95%. Type cleanly first, speed will follow.',
     goodAccuracy: 'Accuracy is above 95%. You can speed up.',
-    slowest: 'Slowest to find:',
     step: 'Step',
     of: 'of',
-    shortcut: 'Shortcut',
-    escSkips: 'Esc skips the shortcut.',
     output: 'Output',
     characters: 'characters',
     macNote: 'Mac: VS Code keymap is used.',
     howTerminal:
       'Type the commands like in a real terminal. Enter sends a line, Backspace deletes a character. ' +
-      'Files are written with nano. Save with Ctrl+O or with Ctrl+X, both work.',
+      'Files are written with nano: Tab types an indent, and you save with Ctrl+O or with Ctrl+X, both work.',
     howSql: 'Type whole queries, with the semicolon. Keywords are uppercase, so watch your Shift key.',
-    howDrill:
-      'Press the shortcut you are asked for. Layout does not matter. For two-part shortcuts, press the parts one after another.',
     howEditor: 'Type text and press shortcuts like in a real editor. Indentation after Enter is added for you.',
     howEmmet: 'Emmet is built into VS Code: type a short abbreviation, press Tab, get ready-made markup.',
     howCode: 'Type the whole snippet. Indentation is added for you: after Enter just type the line text.',
@@ -279,7 +263,6 @@
     ...SQL_LESSONS.map(({ id, title, tag, steps }) => ({
       id: `q-${id}`, mode: 'sql', kind: 'sql', title, tag, how: TEXT.howSql, items: steps, lang: 'sql',
     })),
-    { id: 'v-drill', mode: 'vs', kind: 'drill', title: 'Shortcut drill', tag: String(DRILL_LENGTH), how: TEXT.howDrill },
     ...EDITOR_LESSONS.map((lesson) => ({
       ...lesson,
       mode: 'vs',
@@ -312,23 +295,10 @@
     return raw;
   };
 
-  const buildDrillItems = () => {
-    const seen = new Set();
-    const unique = SHORTCUTS.filter((entry) => {
-      const spec = isMac() ? entry.mac : entry.win;
-      if (seen.has(spec)) return false;
-      seen.add(spec);
-      return true;
-    });
-    return shuffle(unique)
-      .slice(0, DRILL_LENGTH)
-      .map((entry) => resolveItem({ kind: 'keys', hint: entry.action, win: entry.win, mac: entry.mac }));
-  };
-
   /** All the changing data of one playthrough of a lesson. */
   const createSession = (lesson) => ({
     lesson,
-    items: lesson.kind === 'drill' ? buildDrillItems() : lesson.items.map(resolveItem),
+    items: lesson.items.map(resolveItem),
     index: 0, // current step
     typed: '', // what was typed in the current step
     chord: 0, // how many parts of a shortcut are already pressed
@@ -353,8 +323,6 @@
     done: false,
     newBest: false, // true when this run beat the lesson's earlier best speed
     streakGrew: false, // true when finishing this lesson extended the streak today
-    times: [], // time spent on each shortcut
-    stepStart: 0,
     revealed: false,
     revealTimer: null,
   });
@@ -363,7 +331,6 @@
   const isKeyStep = (item) => item?.kind === 'keys' || item?.kind === 'nano-save';
 
   const enterStep = (session) => {
-    session.stepStart = Date.now();
     session.revealed = false;
     clearTimeout(session.revealTimer);
     const item = session.items[session.index];
@@ -509,7 +476,6 @@
   };
 
   const completeShortcut = (session, item, skipped) => {
-    if (!skipped && item.kind === 'keys') session.times.push({ action: item.hint, seconds: (Date.now() - session.stepStart) / 1000 });
     // Skipping the nano save step still saves the file and closes nano.
     applyEffects(session, item.kind === 'nano-save' ? { nanoSave: true, nanoExit: true } : item);
     advance(session);
@@ -552,6 +518,16 @@
       } else {
         session.flash = true;
         renderStage();
+      }
+      return;
+    }
+
+    // Tab types a whole indent at once, like in a real editor (only where the text asks for spaces).
+    if (key === 'Tab' && !item.submit) {
+      const indent = item.text.slice(session.typed.length).match(/^ +/)?.[0];
+      if (indent && item.text.startsWith(session.typed)) {
+        event.preventDefault();
+        for (const space of indent) addCharacter(session, item, space);
       }
       return;
     }
@@ -638,11 +614,9 @@
     const end = session.endedAt ?? Date.now();
     const seconds = session.startedAt ? (end - session.startedAt) / 1000 : 0;
     const minutes = seconds / 60;
-    const isDrill = session.lesson.kind === 'drill';
-    const units = isDrill ? session.times.length : session.typedOk / 5; // 5 characters = 1 word
     return {
       seconds,
-      speed: minutes > 0.02 ? Math.round(units / minutes) : 0,
+      speed: minutes > 0.02 ? Math.round(session.typedOk / 5 / minutes) : 0,
       accuracy: session.total ? Math.round((100 * session.correct) / session.total) : 100,
       errors: session.errors,
     };
@@ -773,7 +747,6 @@
   const groupOf = ({ id, mode }) => {
     if (mode === 'term') return ['git', 'pip', 'npm', 'docker'].includes(baseId(id).split('-')[0]) ? 'Git and tools' : 'Languages';
     if (mode === 'vs') {
-      if (id === 'v-drill') return 'Practice';
       return id.startsWith('e-') ? 'Emmet: HTML and CSS' : 'Code with shortcuts';
     }
     return TEXT.lessons;
@@ -900,10 +873,9 @@
 
   const renderStats = (session) => {
     const stats = calculateStats(session);
-    const isDrill = session.lesson.kind === 'drill';
     return `
       ${statTile('stat', 'time', TEXT.time, `${formatTime(stats.seconds)}`)}
-      ${statTile('stat', 'speed', isDrill ? TEXT.rate : TEXT.speed, `${stats.speed}`)}
+      ${statTile('stat', 'speed', TEXT.speed, `${stats.speed}`)}
       ${statTile('stat', 'accuracy', TEXT.accuracy, `${stats.accuracy}%`)}
       ${statTile('stat', 'errors', TEXT.errors, `${stats.errors}`)}`;
   };
@@ -1090,20 +1062,6 @@
       ${renderEditor(session, item)}${panes}</div>`;
   };
 
-  /* ── Shortcut drill ──────────────────────────────────────────────────── */
-
-  const renderDrill = (session) => {
-    const item = session.items[session.index];
-    const progress = Math.round((100 * session.index) / session.items.length);
-    return `<div class="panel drill${shakeClass(session)}">
-      <div class="prog"><i style="width:${progress}%"></i></div>
-      <div class="dnote">${TEXT.shortcut} ${session.index + 1} ${TEXT.of} ${session.items.length}</div>
-      <div class="ddesc">${escapeHtml(item.hint)}</div>
-      ${renderKeycaps(session, item)}
-      <div class="dnote">${TEXT.escSkips}</div>
-    </div>`;
-  };
-
   /* ── Results screen ──────────────────────────────────────────────────── */
 
   /** What the finished program prints (code lessons only). The text is written by hand, see SNIPPET_OUTPUTS. */
@@ -1122,16 +1080,6 @@
 
   const renderResults = (session) => {
     const stats = calculateStats(session);
-    const isDrill = session.lesson.kind === 'drill';
-    let slowest = '';
-    if (isDrill) {
-      const rows = session.times
-        .toSorted((a, b) => b.seconds - a.seconds)
-        .slice(0, 3)
-        .map(({ action, seconds }) => `<li><b>${escapeHtml(action)}</b> · ${seconds.toFixed(1)} s</li>`)
-        .join('');
-      slowest = `<div><b>${TEXT.slowest}</b><ol class="slow">${rows}</ol></div>`;
-    }
     const upNext = nextLessonAfter(session.lesson);
     const clean = stats.accuracy >= 95;
     const nextCard =
@@ -1146,7 +1094,7 @@
         <div><h3>${clean ? TEXT.nicelyDone : TEXT.done}</h3><p>${escapeHtml(session.lesson.title)}</p></div>
       </div>
       <div class="hero">
-        <b>${stats.speed}</b><span>${isDrill ? TEXT.rate : 'WPM'}</span>
+        <b>${stats.speed}</b><span>WPM</span>
         ${session.newBest ? `<em class="badge-best">${TEXT.newBest}</em>` : ''}
       </div>
       <div class="tiles">
@@ -1157,7 +1105,6 @@
       <div class="dnote">${clean ? TEXT.goodAccuracy : TEXT.lowAccuracy}</div>
       ${renderOutput(session.lesson)}
       ${session.streakGrew ? `<div class="streak-note">${FLAME_ICON}<span>${streak.current()}-day streak. Come back tomorrow to keep it going.</span></div>` : ''}
-      ${slowest}
       ${nextCard}
       <div class="actions">
         <button type="button" class="btn main" data-action="next">${TEXT.next}</button>
@@ -1176,10 +1123,8 @@
         return renderTerminal(session);
       case 'code':
         return renderCodeSnippet(session);
-      case 'vs':
-        return renderEditorLesson(session);
       default:
-        return renderDrill(session);
+        return renderEditorLesson(session);
     }
   };
 

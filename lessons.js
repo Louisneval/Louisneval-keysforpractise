@@ -50,9 +50,6 @@ const typeText = (text, hint, extra = {}) => ({
 /** A keyboard shortcut. `effects` describe what it does on screen. */
 const key = (win, mac, hint, effects = {}) => ({ kind: 'keys', win, mac, hint, ...effects });
 
-/** One entry of the shortcut drill. The Mac shortcut defaults to the Windows one. */
-const shortcut = (action, win, mac = win) => ({ action, win, mac });
-
 /**
  * Writing a file with nano: open it, type the content, then save and exit.
  *
@@ -503,51 +500,7 @@ const CODE_SNIPPETS = [
 ];
 
 /* ══════════════════════════════════════════════════════════════════════
-   5. Shortcut drill
-   ══════════════════════════════════════════════════════════════════════ */
-// Windows follows Visual Studio, Mac follows VS Code.
-
-const SHORTCUTS = [
-  shortcut('Save file', 'Ctrl+S', 'Cmd+S'),
-  shortcut('Save all files', 'Ctrl+Shift+S', 'Alt+Cmd+S'),
-  shortcut('Undo', 'Ctrl+Z', 'Cmd+Z'),
-  shortcut('Redo', 'Ctrl+Y', 'Cmd+Shift+Z'),
-  shortcut('Comment selection', 'Ctrl+K Ctrl+C', 'Cmd+/'),
-  shortcut('Uncomment selection', 'Ctrl+K Ctrl+U', 'Cmd+/'),
-  shortcut('Format document', 'Ctrl+K Ctrl+D', 'Alt+Shift+F'),
-  shortcut('Quick actions and refactorings', 'Ctrl+.', 'Cmd+.'),
-  shortcut('Complete word (IntelliSense)', 'Ctrl+Space'),
-  shortcut('Parameter info', 'Ctrl+Shift+Space', 'Cmd+Shift+Space'),
-  shortcut('Start debugging', 'F5'),
-  shortcut('Run without debugging', 'Ctrl+F5'),
-  shortcut('Stop debugging', 'Shift+F5'),
-  shortcut('Toggle breakpoint', 'F9'),
-  shortcut('Step over', 'F10'),
-  shortcut('Step into', 'F11'),
-  shortcut('Build solution', 'Ctrl+Shift+B', 'Cmd+Shift+B'),
-  shortcut('Go to definition', 'F12'),
-  shortcut('Find all references', 'Shift+F12'),
-  shortcut('Navigate back', 'Ctrl+-'),
-  shortcut('Navigate forward', 'Ctrl+Shift+-'),
-  shortcut('Find in file', 'Ctrl+F', 'Cmd+F'),
-  shortcut('Replace in file', 'Ctrl+H', 'Alt+Cmd+F'),
-  shortcut('Find in all files', 'Ctrl+Shift+F', 'Cmd+Shift+F'),
-  shortcut('Go to line', 'Ctrl+G'),
-  shortcut('Go to anything (Go To All)', 'Ctrl+,', 'Cmd+P'),
-  shortcut('Delete line', 'Ctrl+Shift+L', 'Cmd+Shift+K'),
-  shortcut('Move line up', 'Alt+Up'),
-  shortcut('Move line down', 'Alt+Down'),
-  shortcut('Insert line above', 'Ctrl+Enter', 'Cmd+Shift+Enter'),
-  shortcut('Insert line below', 'Ctrl+Shift+Enter', 'Cmd+Enter'),
-  shortcut('Rename symbol', 'Ctrl+R Ctrl+R', 'F2'),
-  shortcut('Collapse all', 'Ctrl+M Ctrl+O', 'Cmd+K Cmd+0'),
-  shortcut('Expand all', 'Ctrl+M Ctrl+L', 'Cmd+K Cmd+J'),
-  shortcut('Solution / file explorer', 'Ctrl+Alt+L', 'Cmd+Shift+E'),
-  shortcut('Open terminal', 'Ctrl+`'),
-];
-
-/* ══════════════════════════════════════════════════════════════════════
-   6. Editor lessons
+   5. Editor lessons
    ══════════════════════════════════════════════════════════════════════ */
 // Type text and press shortcuts, then watch the result.
 
@@ -891,7 +844,7 @@ const EDITOR_LESSONS = [
  *   note     one line of explanation under the window (optional)
  */
 /* ══════════════════════════════════════════════════════════════════════
-   7. Program output shown after a code snippet
+   6. Program output shown after a code snippet
    ══════════════════════════════════════════════════════════════════════ */
 
 const SNIPPET_OUTPUTS = {
@@ -938,7 +891,7 @@ const SNIPPET_OUTPUTS = {
  * `ink` is the badge text colour.
  */
 /* ══════════════════════════════════════════════════════════════════════
-   8. Language icons
+   7. Language icons
    ══════════════════════════════════════════════════════════════════════ */
 
 const LOGO_BASE = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';

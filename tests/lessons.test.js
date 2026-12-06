@@ -78,19 +78,3 @@ test('every code snippet has an output to show', () => {
   trainer.play('t-py');
   assert.ok(!trainer.stage().includes('class="out"'), 'terminal lessons do not show program output');
 });
-
-/* ══════════════════════════════════════════════════════════════════════
-   3. The shortcut drill
-   ══════════════════════════════════════════════════════════════════════ */
-
-test('the shortcut drill works for many random rounds', () => {
-  for (const platform of ['mac', 'win']) {
-    const trainer = createTrainer();
-    trainer.state.platform = platform;
-    for (let round = 0; round < 25; round++) {
-      const session = trainer.play('v-drill');
-      assert.equal(session.errors, 0);
-      assert.equal(session.times.length, 12);
-    }
-  }
-});
