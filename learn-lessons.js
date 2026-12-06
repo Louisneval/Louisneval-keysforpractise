@@ -17,7 +17,8 @@
         code      a dark block with a `label` and the `text` to show
         compare   `bad` and `good` examples side by side
         quiz      a question with `options`; exactly one is `correct`
-        try       the learner types something, `check` judges it
+        github    a commit as GitHub shows it: `subject`, `body`, `hash`
+        try       the learner types a command in a mock terminal, `check` judges it
         remember  the mascot sums the lesson up
     - In any text, `backticks` make code and **double stars** make bold.
 */
@@ -48,7 +49,7 @@ const checkCommit = (command) => {
   if (subject.endsWith('.')) return { ok: false, message: 'No full stop at the end of the subject.' };
   if (body === undefined) return { ok: false, message: 'Add a second -m with the reason for the change.' };
   if (!body) return { ok: false, message: 'The second -m is empty. Say why you made the change.' };
-  return { ok: true, message: 'Clean. The subject is short, and the body says why.' };
+  return { ok: true, message: 'Nice. Short subject, and the body says why.', subject };
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -66,8 +67,8 @@ const LEARN_LESSONS = [
         type: 'text',
         heading: 'Why it matters',
         body: [
-          'A commit message is a note to the next person who reads the history. Very often that person is you, six months later, with no idea what happened.',
-          'The command `git log --oneline` shows only the subject lines. Good ones tell a story. Bad ones look like this:',
+          'A commit message is a note for whoever reads the history later. Usually that is you, in six months, with no memory of what you did.',
+          'The command `git log --oneline` shows only the subject lines. Here is what a bad history looks like:',
         ],
       },
       {
@@ -78,7 +79,7 @@ const LEARN_LESSONS = [
       {
         type: 'text',
         heading: 'The subject line',
-        body: ['The first line is the one everybody sees, so make it count.'],
+        body: ['The first line is the one everybody sees, so spend a minute on it.'],
         list: [
           'Keep it short: about **50 characters**.',
           'Start with a prefix: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:` or `chore:`.',
@@ -102,7 +103,7 @@ const LEARN_LESSONS = [
         question: 'Which subject line is the best?',
         options: [
           { text: 'fixed bug', why: 'Which bug? Nobody can tell from the history.' },
-          { text: 'fix: stop the timer when a lesson ends', correct: true, why: 'Short, starts with a prefix, written as an order, and says exactly what changes.' },
+          { text: 'fix: stop the timer when a lesson ends', correct: true, why: 'Short, has a prefix, and you know what it does without opening the diff.' },
           { text: 'Fixed the timer bug that made the speed wrong when you finish a lesson.', why: 'Too long, in the past tense, and it ends with a full stop. The details belong in the body.' },
         ],
       },
@@ -134,21 +135,34 @@ const LEARN_LESSONS = [
       },
       {
         type: 'text',
+        body: ['On GitHub the subject becomes the title. The body is hidden behind the small dots button in the list, and shows in full when you open the commit:'],
+      },
+      {
+        type: 'github',
+        subject: 'fix: stop the timer when a lesson ends',
+        body: ['The clock kept running on the results screen, so the speed was wrong.', 'Closes #12'],
+        hash: '5b8c2f0',
+      },
+      {
+        type: 'text',
         heading: 'One, two or three?',
         list: [
           '**One `-m`**: a small, obvious change where the subject says it all, like `docs: fix a typo in the README`.',
           '**Two `-m`**: a subject and the reason. The diff already shows *what* changed, so the body explains *why*.',
           '**Three `-m`**: a subject, the reason, and a footer such as `Closes #12`, which links the commit to an issue.',
         ],
-        body: ['Do not add a body just to fill space. An empty ritual makes the history noisy, not better.'],
+      },
+      {
+        type: 'text',
+        body: ["Don't write a body just because you can. If the subject already says it all, stop there."],
       },
       {
         type: 'quiz',
         question: 'When is a second -m worth it?',
         options: [
-          { text: 'On every single commit.', why: 'A typo fix does not need an explanation. Extra text is noise.' },
+          { text: 'On every single commit.', why: "A typo fix doesn't need an explanation." },
           { text: 'When the subject cannot explain why the change was needed.', correct: true, why: 'Yes: the subject says what, the body says why.' },
-          { text: 'Never. One line is enough for every change.', why: 'Some changes need a reason, and in a year you will want it.' },
+          { text: 'Never. One line is enough for every change.', why: "Some changes need a reason. You'll be glad you wrote it." },
         ],
       },
       {
@@ -160,7 +174,7 @@ const LEARN_LESSONS = [
       },
       {
         type: 'remember',
-        text: 'Short subject, a prefix, written as an order. Add a body when the reason is not obvious.',
+        text: "Short subject with a prefix. Add a body when the reason isn't obvious.",
       },
     ],
   },
