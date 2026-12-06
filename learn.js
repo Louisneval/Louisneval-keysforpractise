@@ -90,15 +90,35 @@
       <p class="answer" aria-live="polite"></p>
     </section>`;
 
+  /** A commit as GitHub shows it: the subject is the title, the rest is the body. */
+  const renderGithub = ({ subject, body, hash }) => `
+    <div class="gh" role="img" aria-label="A commit on GitHub: ${escapeHtml(subject)}">
+      <div class="gh-row">
+        <div class="gh-main">
+          <div class="gh-title">${escapeHtml(subject)}<span class="gh-dots">&hellip;</span></div>
+          <div class="gh-meta"><b>You</b> committed 2 minutes ago</div>
+        </div>
+        <span class="gh-hash">${escapeHtml(hash)}</span>
+      </div>
+      <div class="gh-body">
+        ${body.map((line) => `<p>${escapeHtml(line).replace(/#\d+/g, '<span class="gh-link">$&</span>')}</p>`).join('')}
+      </div>
+    </div>`;
+
+  /** The "try it" step is a small terminal: type the command and press Enter. */
   const renderTry = ({ heading, prompt, placeholder }, index) => `
     <section class="lesson-step try" data-try="${index}">
       <h3>${inline(heading)}</h3>
       <p>${inline(prompt)}</p>
-      <form class="try-form">
-        <input type="text" class="try-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="${escapeHtml(placeholder)}" aria-label="Your commit command">
-        <button type="submit" class="btn main">Check</button>
+      <form class="snippet try-form">
+        <div class="snippet-bar"><i></i><i></i><i></i><span>terminal</span></div>
+        <label class="prompt-line">
+          <span class="ps">$</span>
+          <input type="text" class="try-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="${escapeHtml(placeholder)}" aria-label="Type your git commit command here">
+        </label>
+        <pre class="term-out" aria-live="polite"></pre>
       </form>
-      <p class="answer" aria-live="polite"></p>
+      <p class="press-enter">Press Enter to run it.</p>
     </section>`;
 
   const renderRemember = ({ text }) => `
@@ -111,6 +131,7 @@
     text: renderText,
     code: renderCode,
     compare: renderCompare,
+    github: renderGithub,
     quiz: renderQuiz,
     try: renderTry,
     remember: renderRemember,
@@ -175,14 +196,24 @@
     answer.innerHTML = `${option.correct ? 'Right. ' : 'Not quite. '}${inline(option.why)}`;
   };
 
+  /** A short fake commit id, always the same for the same subject. */
+  const fakeHash = (text) => {
+    let value = 0;
+    for (const char of text) value = (value * 31 + char.charCodeAt(0)) >>> 0;
+    return value.toString(16).padStart(8, '0').slice(0, 7);
+  };
+
+  /** What the mock terminal prints after the command. */
+  const terminalOutput = (result) =>
+    result.ok
+      ? `<span class="t-git">[main ${fakeHash(result.subject)}] ${escapeHtml(result.subject)}</span>\n<span class="t-git"> 1 file changed, 2 insertions(+)</span>\n<span class="t-ok"># ${escapeHtml(result.message)}</span>`
+      : `<span class="t-hint">hint: ${escapeHtml(result.message)}</span>`;
+
   const submitTry = (form) => {
     const section = form.closest('.try');
     const lesson = findLesson(form.closest('[data-lesson]').dataset.lesson);
     const step = lesson.steps[Number(section.dataset.try)];
-    const result = step.check(form.querySelector('.try-input').value);
-    const answer = section.querySelector('.answer');
-    answer.className = `answer ${result.ok ? 'is-good' : 'is-bad'}`;
-    answer.textContent = result.message;
+    form.querySelector('.term-out').innerHTML = terminalOutput(step.check(form.querySelector('.try-input').value));
   };
 
   const finishLesson = (button) => {
@@ -198,7 +229,8 @@
     const option = event.target.closest('.option');
     if (option) return answerQuiz(option);
     const finish = event.target.closest('[data-action="finish"]');
-    if (finish) finishLesson(finish);
+    if (finish) return finishLesson(finish);
+    event.target.closest('.try-form')?.querySelector('.try-input').focus(); // a click anywhere in the terminal
   });
 
   document.addEventListener('submit', (event) => {
