@@ -1,0 +1,155 @@
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  learn.css                                       ║
+ ║                                                                  ║
+ ║  Styles for the Learn page. Colours and base styles come from    ║
+ ║  style.css.                                                      ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+/* ══════════════════════════════════════════════════════════════════════
+   1. Hero
+   ══════════════════════════════════════════════════════════════════════ */
+.learn-hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(150px, 240px);
+  align-items: end;
+  gap: 8px 32px;
+  padding: 28px 28px 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+
+  & h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  & .hero-text {
+    align-self: center;
+    padding-bottom: 28px;
+  }
+
+  & .lead {
+    margin: 12px 0 0;
+    max-width: 46ch;
+    font-size: 1.1rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  & .quote {
+    display: inline-block;
+    margin: 18px 0 0;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--accent);
+    font-weight: 500;
+  }
+}
+
+.mascot {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .learn-hero {
+    grid-template-columns: 1fr;
+    padding: 22px 20px 0;
+  }
+
+  .mascot {
+    max-width: 180px;
+    justify-self: center;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   2. Lesson list
+   ══════════════════════════════════════════════════════════════════════ */
+.section-title {
+  margin: 8px 0 12px;
+  font-size: 0.8rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  & .number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--accent);
+    font: 700 1rem var(--mono);
+  }
+
+  & .lesson-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  & p {
+    margin: 2px 0 0;
+    color: var(--muted);
+  }
+
+  & code {
+    font: 0.9em var(--mono);
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--soft);
+  }
+
+  &.soon {
+    border-style: dashed;
+  }
+}
+
+.chip {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--accent);
+  font: 500 0.78rem var(--mono);
+}
