@@ -20,7 +20,7 @@ const vm = require('node:vm');
 
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'learn-lessons.js'), 'utf8'), { filename: 'learn-lessons.js' });
 
-const STEP_TYPES = ['text', 'code', 'compare', 'quiz', 'try', 'remember'];
+const STEP_TYPES = ['text', 'code', 'compare', 'github', 'quiz', 'try', 'rename', 'remember'];
 
 /* ══════════════════════════════════════════════════════════════════════
    1. Lesson data
@@ -79,5 +79,36 @@ test('each mistake gets its own message', () => {
     const result = checkCommit(command);
     assert.equal(result.ok, false, command);
     assert.match(result.message, new RegExp(expected), command);
+  }
+});
+
+/* ══════════════════════════════════════════════════════════════════════
+   3. The name check
+   ══════════════════════════════════════════════════════════════════════ */
+
+test('good names for the active users pass', () => {
+  for (const name of ['activeUsers', 'activeUserCount', 'active_users', 'totalActiveUsers']) {
+    assert.equal(checkName(name).ok, true, name);
+  }
+});
+
+test('good names that show it is a number get no extra tip', () => {
+  assert.doesNotMatch(checkName('activeUserCount').message, /Ending it with Count/);
+  assert.match(checkName('activeUsers').message, /Ending it with Count/);
+});
+
+test('vague or broken names get a hint', () => {
+  const cases = [
+    ['', 'Type a name'],
+    ['two words', 'no spaces'],
+    ['1st', 'does not start with a digit'],
+    ['x', 'does not say what it holds'],
+    ['count', 'does not say what it holds'],
+    ['customers', 'active users'],
+  ];
+  for (const [name, expected] of cases) {
+    const result = checkName(name);
+    assert.equal(result.ok, false, name);
+    assert.match(result.message, new RegExp(expected), name);
   }
 });

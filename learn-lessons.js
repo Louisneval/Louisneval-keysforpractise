@@ -19,6 +19,7 @@
         quiz      a question with `options`; exactly one is `correct`
         github    a commit as GitHub shows it: `subject`, `body`, `hash`
         try       the learner types a command in a mock terminal, `check` judges it
+        rename    the learner types a name into a line of code: `before`, `after`, `check`
         remember  the mascot sums the lesson up
     - In any text, `backticks` make code and **double stars** make bold.
 */
@@ -50,6 +51,28 @@ const checkCommit = (command) => {
   if (body === undefined) return { ok: false, message: 'Add a second -m with the reason for the change.' };
   if (!body) return { ok: false, message: 'The second -m is empty. Say why you made the change.' };
   return { ok: true, message: 'Nice. Short subject, and the body says why.', subject };
+};
+
+const BAD_NAMES = ['x', 'y', 'n', 'd', 'a', 'b', 'tmp', 'temp', 'data', 'value', 'val', 'item', 'num', 'number', 'count', 'foo', 'bar', 'thing', 'stuff'];
+
+/** Judges the name typed for "the number of active users". Returns { ok, message, name }. */
+const checkName = (input) => {
+  const name = input.trim();
+  const lower = name.toLowerCase();
+  if (!name) return { ok: false, message: 'Type a name first.' };
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) return { ok: false, message: 'A name has no spaces and does not start with a digit. Try camelCase: activeUsers.' };
+  if (BAD_NAMES.includes(lower)) return { ok: false, message: `"${name}" does not say what it holds. What is this number counting?` };
+  if (!lower.includes('active') || !lower.includes('user')) {
+    return { ok: false, message: 'This line counts the active users. Put that in the name.' };
+  }
+  const saysNumber = /count|total|num|amount/.test(lower);
+  return {
+    ok: true,
+    name,
+    message: saysNumber
+      ? `Good. "${name}" says what it holds and that it is a number.`
+      : `Good. "${name}" says what it holds. Ending it with Count would also show that it is a number.`,
+  };
 };
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -175,6 +198,100 @@ const LEARN_LESSONS = [
       {
         type: 'remember',
         text: "Short subject with a prefix. Add a body when the reason isn't obvious.",
+      },
+    ],
+  },
+  {
+    id: 'names',
+    title: 'Name things clearly',
+    summary: 'Names that explain themselves, so you need fewer comments.',
+    minutes: 5,
+    steps: [
+      {
+        type: 'text',
+        heading: 'Why it matters',
+        body: [
+          'You read names all day. A good name answers "what is this?" before you scroll up to find out.',
+          'Here is code that runs fine and is still hard to read:',
+        ],
+      },
+      {
+        type: 'code',
+        label: 'before.js',
+        text: 'const d = 7;\nconst x = users.filter((u) => u.a);\n\nfunction calc(a, b) {\n  return a * b;\n}',
+      },
+      {
+        type: 'text',
+        body: ['What is `d`? What is `u.a`? What does `calc` calculate? You have to guess, or read the whole file.'],
+      },
+      {
+        type: 'text',
+        heading: 'A few habits',
+        list: [
+          'Say **what it holds**: `activeUsers`, not `x` or `data`.',
+          'Put the **unit** in: `timeoutSeconds`, `priceCents`.',
+          'True or false values read like a question: `isActive`, `hasAccess`, `canEdit`.',
+          'Functions are actions: `calculateArea`, `sendWelcomeEmail`.',
+          'One word for one idea. Pick `get` or `fetch` or `load` and stick to it.',
+          'A longer name is fine if it is clearer. Short names are for tiny scopes, like `i` in a three-line loop.',
+        ],
+      },
+      {
+        type: 'compare',
+        bad: ['d', 'list2', 'flag', 'doStuff()', 'tmp'],
+        good: ['daysInWeek', 'activeUsers', 'isLoggedIn', 'sendWelcomeEmail()', 'selectedItem'],
+      },
+      {
+        type: 'text',
+        body: ['Same code as before, with names that explain it:'],
+      },
+      {
+        type: 'code',
+        label: 'after.js',
+        text:
+          'const daysInWeek = 7;\nconst activeUsers = users.filter((user) => user.isActive);\n\n' +
+          'function calculateArea(width, height) {\n  return width * height;\n}',
+      },
+      {
+        type: 'quiz',
+        question: 'A true or false value says whether the user may edit a page. Best name?',
+        options: [
+          { text: 'edit', why: 'That sounds like an action, not a yes or no.' },
+          { text: 'canEdit', correct: true, why: 'It reads like a question, and the answer is true or false.' },
+          { text: 'flag', why: 'Every boolean is a flag. This tells you nothing.' },
+        ],
+      },
+      {
+        type: 'quiz',
+        question: 'A variable holds a price in cents. Best name?',
+        options: [
+          { text: 'price', why: 'Cents or dollars? The next person has to find out.' },
+          { text: 'priceCents', correct: true, why: 'The unit is in the name, so nobody has to guess.' },
+          { text: 'p', why: 'One letter is fine for `i` in a tiny loop, not for a price.' },
+        ],
+      },
+      {
+        type: 'text',
+        heading: 'Follow the language',
+        list: [
+          'JavaScript and Java: `camelCase` for variables and functions, `PascalCase` for classes.',
+          'Python and Rust: `snake_case`, like `active_users`.',
+          'Constants are often `UPPER_SNAKE_CASE`, like `MAX_RETRIES`.',
+        ],
+        body: ['Use what the language community uses. Your code then looks familiar to everyone else.'],
+      },
+      {
+        type: 'rename',
+        heading: 'Try it',
+        prompt: 'This line counts the active users. Give the variable a good name.',
+        before: 'const ',
+        after: ' = users.filter((user) => user.isActive).length;',
+        placeholder: 'name',
+        check: checkName,
+      },
+      {
+        type: 'remember',
+        text: 'Name it for the reader. If a name needs a comment to explain it, change the name.',
       },
     ],
   },
