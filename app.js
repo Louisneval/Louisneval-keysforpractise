@@ -741,7 +741,7 @@
 
   /** Which icon a lesson gets: its language, taken from the lesson id or the file name. */
   const iconKeyOf = ({ id, mode, file }) => {
-    if (mode === 'term' || mode === 'code') return baseId(id);
+    if (mode === 'term' || mode === 'code') return baseId(id).split('-')[0];
     if (mode === 'sql') return 'sql';
     return EDITOR_FILE_LANGUAGE[file?.split('.').pop()] ?? 'keys';
   };
@@ -771,7 +771,7 @@
 
   /** Which heading a lesson sits under in the list. */
   const groupOf = ({ id, mode }) => {
-    if (mode === 'term') return ['git', 'pip', 'npm'].includes(baseId(id)) ? 'Git and tools' : 'Languages';
+    if (mode === 'term') return ['git', 'pip', 'npm', 'docker'].includes(baseId(id).split('-')[0]) ? 'Git and tools' : 'Languages';
     if (mode === 'vs') {
       if (id === 'v-drill') return 'Practice';
       return id.startsWith('e-') ? 'Emmet: HTML and CSS' : 'Code with shortcuts';
