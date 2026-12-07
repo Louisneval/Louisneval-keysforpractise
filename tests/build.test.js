@@ -55,6 +55,14 @@ test('every step has a goal, a task, an expected result, two hints, a solution a
   }
 });
 
+test('bonus steps come last, so the project can be finished before them', () => {
+  for (const project of READY) {
+    const firstBonus = project.steps.findIndex(({ bonus }) => bonus);
+    if (firstBonus === -1) continue;
+    assert.ok(project.steps.slice(firstBonus).every(({ bonus }) => bonus), `${project.id}: a normal step comes after a bonus step`);
+  }
+});
+
 test('every level has at least one project, ready or announced', () => {
   for (const { id } of BUILD_LEVELS) assert.ok(BUILD_PROJECTS.some(({ level }) => level === id), id);
 });
