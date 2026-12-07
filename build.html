@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  build.html                                      ║
+ ║                                                                  ║
+ ║  The "Build" page: real projects, built step by step.            ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+-->
+<meta charset="utf-8">
+<script>
+  /* Same saved theme as the practice page, applied before the first paint. */
+  try {
+    var savedTheme = JSON.parse(localStorage.getItem('kk-theme'));
+    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+  } catch (error) { /* no saved theme: the system setting decides */ }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Real projects to build on your own computer, with every step explained.">
+<title>Build real projects · Keys and Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2026-12-06b">
+<link rel="stylesheet" href="learn/learn.css?v=2026-12-06f">
+<link rel="stylesheet" href="build/build.css?v=2026-12-07a">
+</head>
+<body>
+<div class="app">
+  <nav class="site-nav" aria-label="Site">
+    <a href="index.html">Practice</a>
+    <a href="learn.html">Learn</a>
+    <a href="build.html" aria-current="page">Build</a>
+  </nav>
+
+  <header class="learn-hero" id="hero">
+    <div class="hero-text">
+      <h1>Build</h1>
+      <p class="lead">Real projects you build yourself on your own computer. We show the way and explain every file and every step. The work, and the errors, are yours.</p>
+      <p class="quote">The error you fix yourself is the one you remember.</p>
+    </div>
+    <img class="mascot" src="assets/mascot.webp" width="427" height="560" alt="A small robot with cat ears, in a sweater, thinking over a laptop">
+  </header>
+
+  <main id="build">
+    <noscript>Projects need JavaScript.</noscript>
+  </main>
+
+  <footer class="foot">
+    <a href="index.html">Back to practice</a> · MIT licence · LouisNeval
+  </footer>
+</div>
+
+<script src="build/build-projects.js?v=2026-12-07a"></script>
+<script src="build/build.js?v=2026-12-07a"></script>
+
+<!-- Visitor counter (GoatCounter): counts page views, collects no personal data -->
+<script data-goatcounter="https://louisneval.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

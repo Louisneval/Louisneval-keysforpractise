@@ -1,0 +1,197 @@
+/*
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  KEYS & CODE  ·  build.css                                       ║
+ ║                                                                  ║
+ ║  Styles for the Build page. The list, the hero, the code blocks  ║
+ ║  and the buttons come from style.css and learn/learn.css; this   ║
+ ║  file only adds what projects need.                              ║
+ ║                                                                  ║
+ ║  Author    LouisNeval                                            ║
+ ║  Created   December 2026                                         ║
+ ║  License   MIT                                                   ║
+ ╚══════════════════════════════════════════════════════════════════╝
+*/
+
+#build {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  & .category {
+    margin-top: 10px;
+  }
+}
+
+.project-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 800px;
+
+  & > h2 {
+    margin: 0;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  & code {
+    font: 0.9em var(--mono);
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--soft);
+  }
+
+  & ul {
+    margin: 0;
+    padding-left: 1.2em;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  & h4 {
+    margin: 14px 0 6px;
+    font: 700 0.8rem var(--mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+.lead-in {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.project-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+
+  & > section {
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  & h4 {
+    margin-top: 0;
+  }
+}
+
+.how-to {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.progress-line {
+  margin: 0;
+  color: var(--muted);
+  font: 500 0.85rem var(--mono);
+
+  & span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+}
+
+/* One step of a project */
+.build-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+
+  &.is-done {
+    border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+  }
+
+  & .step-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  & .step-head h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  & .number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--accent);
+    font: 700 0.95rem var(--mono);
+  }
+
+  &.is-done .number {
+    background: color-mix(in srgb, var(--good) 18%, transparent);
+    color: var(--good);
+  }
+
+  & p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+}
+
+/* Hints open one by one; the solution is the last one */
+.hints {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+
+  & details {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  & details[open] > summary {
+    margin-bottom: 8px;
+  }
+
+  & .solution > summary {
+    color: var(--muted);
+  }
+}
+
+.why {
+  margin-top: 8px;
+  padding: 4px 16px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+  border-radius: 0 12px 12px 0;
+
+  & p + p {
+    margin-top: 8px;
+  }
+}
+
+.step-done {
+  align-self: flex-start;
+  margin-top: 10px;
+
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--good) 18%, transparent);
+    color: var(--good);
+  }
+}
