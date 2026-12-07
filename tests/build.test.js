@@ -55,6 +55,16 @@ test('every step has a goal, a task, an expected result, two hints, a solution a
   }
 });
 
+test('a worked example has an intro, a label and some code', () => {
+  for (const project of READY) {
+    for (const step of project.steps.filter(({ example }) => example)) {
+      const { intro, label, text } = step.example;
+      assert.ok(intro && label && text, `${project.id}: ${step.title} has an incomplete example`);
+    }
+    if (project.before) assert.ok(project.before.heading && project.before.intro && project.before.text, `${project.id}: before`);
+  }
+});
+
 test('bonus steps come last, so the project can be finished before them', () => {
   for (const project of READY) {
     const firstBonus = project.steps.findIndex(({ bonus }) => bonus);
