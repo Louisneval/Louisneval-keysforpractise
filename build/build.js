@@ -112,6 +112,23 @@
       <pre>${escapeHtml(text)}</pre>
     </div>`;
 
+  /** A worked example: run it first, then do the task. `lines` explain it. */
+  const renderExample = ({ intro, label, text, lines = [] }) => `
+    <div class="example">
+      <h4>Look at this first</h4>
+      <p>${inline(intro)}</p>
+      ${renderSnippet({ label, text })}
+      ${lines.length ? `<ul>${lines.map((line) => `<li>${inline(line)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+
+  const renderBefore = ({ heading, intro, label, text, lines = [] }) => `
+    <section class="before">
+      <h4>${escapeHtml(heading)}</h4>
+      <p>${inline(intro)}</p>
+      ${renderSnippet({ label, text })}
+      ${lines.length ? `<ul>${lines.map((line) => `<li>${inline(line)}</li>`).join('')}</ul>` : ''}
+    </section>`;
+
   const renderStep = (step, index, done) => `
     <section class="build-step${done ? ' is-done' : ''}${step.bonus ? ' is-bonus' : ''}" data-step="${index}">
       <header class="step-head">
@@ -121,6 +138,8 @@
       </header>
 
       <p class="goal"><strong>Goal.</strong> ${inline(step.goal)}</p>
+
+      ${step.example ? renderExample(step.example) : ''}
 
       <h4>Your task</h4>
       <ul>${step.task.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>
@@ -162,7 +181,9 @@
           </section>
         </div>
 
-        <p class="how-to">Do it on your own computer, one step at a time. If you get stuck, open the hints one by one. Getting an error and finding out why is the real learning.</p>
+        ${project.before ? renderBefore(project.before) : ''}
+
+        <p class="how-to">Do it on your own computer, one step at a time. Each step starts with a small example: run it first, then do the task. If you get stuck, open the hints one by one. On the web you will find other code for the same job. That is normal: if it works, it is fine. An error that you find and fix yourself is the real learning.</p>
         <p class="progress-line" aria-live="polite"><span>${finished}/${coreSteps(project).length}</span> steps done</p>
 
         ${project.steps

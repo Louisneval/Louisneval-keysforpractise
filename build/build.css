@@ -147,6 +147,27 @@
   }
 }
 
+/* A worked example before the task, and the "know this first" box */
+.example,
+.before {
+  padding: 4px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+
+  & > p {
+    margin: 0 0 10px;
+  }
+
+  & ul {
+    margin: 10px 0 0;
+  }
+}
+
+.before {
+  background: var(--panel);
+}
+
 /* Bonus steps come after the finished project */
 .bonus-note {
   margin: 8px 0 0;
