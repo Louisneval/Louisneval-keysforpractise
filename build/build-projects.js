@@ -22,6 +22,7 @@
         hints     two hints: where to look, then how to search the web for it
         solution  { label, text }  the code at the end of this step (shown last)
         why       what the files and ideas are for
+        bonus     true for an extra step: it does not count for finishing the project
     - In any text, `backticks` make code and **double stars** make bold.
     - A project with `soon: true` is only an announcement.
 */
@@ -41,19 +42,23 @@ const BUILD_LEVELS = [
    2. Projects
    ══════════════════════════════════════════════════════════════════════ */
 
+/* Python code is written with String.raw, so a backslash stays a backslash. */
+const py = String.raw;
+
 const BUILD_PROJECTS = [
   {
     id: 'tidy',
     level: 'starter',
     title: 'Folder tidy-up script',
-    summary: 'A Python script that sorts the files of a messy folder into folders by type.',
+    summary: 'A Python script that sorts the files of a messy folder into folders by type, and never loses one.',
     language: 'Python',
-    minutes: 120,
+    minutes: 150,
     needs: ['Python 3.10 or newer', 'A terminal', 'A code editor, like VS Code', 'Git and a GitHub account (for the last step)'],
     result: [
       'You run `python tidy.py ~/Downloads --dry-run` and it shows what it would do.',
       'Without `--dry-run` it moves every file into `images`, `documents`, `archives` or `other`.',
-      'Every move is written to a log, and the rules live in a file you can edit.',
+      'It never overwrites a file, writes a log, and the rules live in a file you can edit.',
+      'Bonus: automatic tests, and an undo for the last run.',
     ],
     steps: [
       {
@@ -71,14 +76,19 @@ const BUILD_PROJECTS = [
         ],
         solution: {
           label: 'terminal',
-          text:
-            'mkdir tidy-project\ncd tidy-project\n\n' +
-            '# create and turn on the environment\npython3 -m venv .venv\nsource .venv/bin/activate        # Mac and Linux\n' +
-            '.venv\\Scripts\\activate           # Windows\n\n' +
-            '# tidy.py\nprint("Hello from tidy")',
+          text: py`mkdir tidy-project
+cd tidy-project
+
+# create and turn on the environment
+python3 -m venv .venv
+source .venv/bin/activate        # Mac and Linux
+.venv\Scripts\activate           # Windows
+
+# tidy.py
+print("Hello from tidy")`,
         },
         why: [
-          '`.venv` is a private box for this project\'s Python packages. Two projects can then use different versions without fighting.',
+          "`.venv` is a private box for this project's Python packages. Two projects can then use different versions without fighting.",
           '`tidy.py` is the whole script. A first run that prints one line proves that Python, the folder and the editor all work, before anything gets complicated.',
         ],
       },
@@ -87,28 +97,43 @@ const BUILD_PROJECTS = [
         goal: 'A folder with fake files to practise on, so you never risk your real ones.',
         task: [
           'Write a second script `make_playground.py`.',
-          'It makes a folder `playground` and puts about nine **empty** files in it: `holiday.jpg`, `cv.pdf`, `notes.txt`, `backup.zip`, `song.mp3`, `README` and so on.',
-          'If the folder exists, the script removes it first, so you can reset the playground at any time.',
+          'It makes a folder `playground` and puts nine **empty** files in it: `holiday.jpg`, `logo.png`, `cv.pdf`, `notes.txt`, `report.docx`, `backup.zip`, `song.mp3`, `README` and `Photo.JPG`.',
+          'Also make a folder `playground/images` with one **old** file in it, `holiday.jpg`, that contains the text `the old photo`. We will need it in a few steps.',
+          'If the playground exists, the script removes it first, so you can reset it at any time.',
         ],
-        expected: { label: 'terminal', text: '$ python make_playground.py\nCreated 9 empty files in playground/' },
+        expected: { label: 'terminal', text: '$ python make_playground.py\nCreated 9 empty files and images/holiday.jpg in playground/' },
         hints: [
-          'Look at the `pathlib` module: `Path("playground").mkdir()` and `Path.touch()`. To remove a folder with its files, look at `shutil.rmtree`.',
+          'Look at the `pathlib` module: `Path("playground").mkdir()`, `Path.touch()` and `Path.write_text()`. To remove a folder with its files, look at `shutil.rmtree`.',
           'Search: "python create empty file pathlib touch" and "python delete folder with contents shutil".',
         ],
         solution: {
           label: 'make_playground.py',
-          text:
-            'import shutil\nfrom pathlib import Path\n\nPLAYGROUND = Path("playground")\nFILES = [\n' +
-            '    "holiday.jpg", "logo.png", "cv.pdf", "notes.txt", "report.docx",\n' +
-            '    "backup.zip", "song.mp3", "README", "Photo.JPG",\n]\n\n' +
-            'if PLAYGROUND.exists():\n    shutil.rmtree(PLAYGROUND)\nPLAYGROUND.mkdir()\n\n' +
-            'for name in FILES:\n    (PLAYGROUND / name).touch()\n\n' +
-            'print(f"Created {len(FILES)} empty files in {PLAYGROUND}/")',
+          text: py`import shutil
+from pathlib import Path
+
+PLAYGROUND = Path("playground")
+FILES = [
+    "holiday.jpg", "logo.png", "cv.pdf", "notes.txt", "report.docx",
+    "backup.zip", "song.mp3", "README", "Photo.JPG",
+]
+
+if PLAYGROUND.exists():
+    shutil.rmtree(PLAYGROUND)
+PLAYGROUND.mkdir()
+
+for name in FILES:
+    (PLAYGROUND / name).touch()
+
+# an old photo that is already in the images folder
+(PLAYGROUND / "images").mkdir()
+(PLAYGROUND / "images" / "holiday.jpg").write_text("the old photo")
+
+print(f"Created {len(FILES)} empty files and images/holiday.jpg in {PLAYGROUND}/")`,
         },
         why: [
           'A tool that moves files is a tool that can lose files. We practise on fake ones first. This is how real developers work too: test data first, real data later.',
-          'The files are empty because the script only looks at the **name**, never at what is inside.',
-          '`Photo.JPG` is there on purpose. Capital letters in an extension will matter in the next step.',
+          'Most files are empty because the script only looks at the **name**, never at what is inside.',
+          '`Photo.JPG` is there on purpose: capital letters in an extension matter in the next step. The old `images/holiday.jpg` is a trap, and you will fall into it in step 4. That is the point.',
         ],
       },
       {
@@ -129,15 +154,27 @@ const BUILD_PROJECTS = [
         ],
         solution: {
           label: 'tidy.py',
-          text:
-            'from pathlib import Path\n\nPLAYGROUND = Path("playground")\n\nKINDS = {\n' +
-            '    "images": {".jpg", ".jpeg", ".png", ".gif"},\n' +
-            '    "documents": {".pdf", ".docx", ".txt"},\n' +
-            '    "archives": {".zip", ".tar", ".gz"},\n}\n\n\n' +
-            'def kind_of(path):\n    for kind, extensions in KINDS.items():\n' +
-            '        if path.suffix.lower() in extensions:\n            return kind\n    return "other"\n\n\n' +
-            'for path in sorted(PLAYGROUND.iterdir()):\n    if path.is_file():\n' +
-            '        print(f"{path.name:12} -> {kind_of(path)}")',
+          text: py`from pathlib import Path
+
+PLAYGROUND = Path("playground")
+
+KINDS = {
+    "images": {".jpg", ".jpeg", ".png", ".gif"},
+    "documents": {".pdf", ".docx", ".txt"},
+    "archives": {".zip", ".tar", ".gz"},
+}
+
+
+def kind_of(path):
+    for kind, extensions in KINDS.items():
+        if path.suffix.lower() in extensions:
+            return kind
+    return "other"
+
+
+for path in sorted(PLAYGROUND.iterdir()):
+    if path.is_file():
+        print(f"{path.name:12} -> {kind_of(path)}")`,
         },
         why: [
           'The rules are **data** (the dictionary) and the decision is a small **function**. Later we move the data into a file without touching the function. That split is the clean-coding habit from the Learn page.',
@@ -150,12 +187,15 @@ const BUILD_PROJECTS = [
         goal: 'Each file ends up in a folder named after its kind.',
         task: [
           'Put the loop into a function `tidy(folder)`.',
-          'For each file: make the target folder if it does not exist, then move the file into it.',
-          'Print one line for every move. Then run `make_playground.py` and the script, and look at the playground.',
+          'For each file: make the target folder if it does not exist, then move the file into it. Give `shutil.move` the **full** destination path, folder and file name.',
+          'Print one line for every move. Run `make_playground.py`, then your script, and look at the playground.',
+          'Now the trap: look inside `playground/images/holiday.jpg`. What happened to the old photo?',
         ],
         expected: {
           label: 'terminal',
-          text: '$ python tidy.py\nmoved Photo.JPG -> images/\nmoved README -> other/\nmoved backup.zip -> archives/\n...\n\n$ ls playground\narchives  documents  images  other',
+          text:
+            '$ python tidy.py\nmoved Photo.JPG -> images/\nmoved README -> other/\nmoved backup.zip -> archives/\n...\n\n$ ls playground\narchives  documents  images  other\n\n' +
+            '$ cat playground/images/holiday.jpg\n                  <- nothing: the old photo is gone (Mac and Linux)\n                     on Windows you get an error: FileExistsError',
         },
         hints: [
           'Make a folder with `target.mkdir(exist_ok=True)`. Moving is `shutil.move(source, destination)`. A path joins with `/`: `folder / "images"`.',
@@ -163,22 +203,88 @@ const BUILD_PROJECTS = [
         ],
         solution: {
           label: 'tidy.py',
-          text:
-            'import shutil\nfrom pathlib import Path\n\nPLAYGROUND = Path("playground")\n\nKINDS = {\n' +
-            '    "images": {".jpg", ".jpeg", ".png", ".gif"},\n' +
-            '    "documents": {".pdf", ".docx", ".txt"},\n' +
-            '    "archives": {".zip", ".tar", ".gz"},\n}\n\n\n' +
-            'def kind_of(path):\n    for kind, extensions in KINDS.items():\n' +
-            '        if path.suffix.lower() in extensions:\n            return kind\n    return "other"\n\n\n' +
-            'def tidy(folder):\n    for path in sorted(folder.iterdir()):\n        if not path.is_file():\n            continue\n' +
-            '        target = folder / kind_of(path)\n        target.mkdir(exist_ok=True)\n' +
-            '        shutil.move(str(path), str(target / path.name))\n        print(f"moved {path.name} -> {target.name}/")\n\n\n' +
-            'tidy(PLAYGROUND)',
+          text: py`import shutil
+from pathlib import Path
+
+PLAYGROUND = Path("playground")
+
+KINDS = {
+    "images": {".jpg", ".jpeg", ".png", ".gif"},
+    "documents": {".pdf", ".docx", ".txt"},
+    "archives": {".zip", ".tar", ".gz"},
+}
+
+
+def kind_of(path):
+    for kind, extensions in KINDS.items():
+        if path.suffix.lower() in extensions:
+            return kind
+    return "other"
+
+
+def tidy(folder):
+    for path in sorted(folder.iterdir()):
+        if not path.is_file():
+            continue
+        target = folder / kind_of(path)
+        target.mkdir(exist_ok=True)
+        shutil.move(str(path), str(target / path.name))
+        print(f"moved {path.name} -> {target.name}/")
+
+
+tidy(PLAYGROUND)`,
         },
         why: [
           '`if not path.is_file(): continue` skips the folders we just created. Without it, a second run would try to move `images` into `images`.',
           '`exist_ok=True` means "make the folder, and do not complain if it is already there".',
+          'The old photo is gone, and nothing warned you. A script that silently destroys data is worse than no script. The next step fixes it.',
           'Run `make_playground.py` before each test. Moved files stay moved, so you reset the playground to try again.',
+        ],
+      },
+      {
+        title: 'Never overwrite a file',
+        goal: 'If a file with that name is already there, the new one gets another name, like `holiday_1.jpg`.',
+        task: [
+          'Write a function `free_path(path)`. If nothing exists at `path`, return it. Otherwise try `name_1.ext`, then `name_2.ext`, until you find a free one.',
+          'Use it in `tidy`, and print the **real** new name.',
+          'Reset the playground, run the script and check: the old photo must still say `the old photo`, and the new one is `holiday_1.jpg`.',
+        ],
+        expected: {
+          label: 'terminal',
+          text: '$ python tidy.py\n...\nmoved holiday.jpg -> images/holiday_1.jpg\n...\n\n$ cat playground/images/holiday.jpg\nthe old photo',
+        },
+        hints: [
+          'A `Path` has `.stem` (the name without the extension), `.suffix` and `.with_name(...)`. A `while True:` loop with a counter, and `.exists()` to test, does the job.',
+          'Search: "python pathlib stem suffix with_name" and "python generate unique filename if exists".',
+        ],
+        solution: {
+          label: 'tidy.py (the new function and the changed lines)',
+          text: py`def free_path(path):
+    """The path itself if it is free, otherwise name_1.ext, name_2.ext, ..."""
+    if not path.exists():
+        return path
+    number = 1
+    while True:
+        candidate = path.with_name(f"{path.stem}_{number}{path.suffix}")
+        if not candidate.exists():
+            return candidate
+        number += 1
+
+
+def tidy(folder):
+    for path in sorted(folder.iterdir()):
+        if not path.is_file():
+            continue
+        target = folder / kind_of(path)
+        target.mkdir(exist_ok=True)
+        destination = free_path(target / path.name)
+        shutil.move(str(path), str(destination))
+        print(f"moved {path.name} -> {target.name}/{destination.name}")`,
+        },
+        why: [
+          'Never destroy what you did not create. Every tool that touches other people\'s files has a rule like this. It is also the first question a good reviewer asks: "what if it already exists?"',
+          '`free_path` has one job and a clear name, so we can test it alone later. That is the "keep functions small" lesson at work.',
+          'It checks the file name, not what is inside, so two different photos with the same name are both kept.',
         ],
       },
       {
@@ -191,7 +297,7 @@ const BUILD_PROJECTS = [
         ],
         expected: {
           label: 'terminal',
-          text: '$ python tidy.py\nwould move Photo.JPG -> images/\nwould move README -> other/\n...\n\n$ ls playground\nPhoto.JPG  README  backup.zip  cv.pdf ...   <- nothing moved',
+          text: '$ python tidy.py\nwould move Photo.JPG -> images/Photo.JPG\nwould move README -> other/README\n...\n\n$ ls playground\nPhoto.JPG  README  backup.zip  cv.pdf ...   <- nothing moved',
         },
         hints: [
           'An `if dry_run:` with a `continue` inside it, placed before the `mkdir` and the `move`, is enough.',
@@ -199,16 +305,26 @@ const BUILD_PROJECTS = [
         ],
         solution: {
           label: 'tidy.py (the changed function)',
-          text:
-            'def tidy(folder, dry_run=True):\n    for path in sorted(folder.iterdir()):\n        if not path.is_file():\n            continue\n' +
-            '        target = folder / kind_of(path)\n        if dry_run:\n            print(f"would move {path.name} -> {target.name}/")\n            continue\n' +
-            '        target.mkdir(exist_ok=True)\n        shutil.move(str(path), str(target / path.name))\n' +
-            '        print(f"moved {path.name} -> {target.name}/")\n\n\n' +
-            'tidy(PLAYGROUND, dry_run=True)',
+          text: py`def tidy(folder, dry_run=True):
+    for path in sorted(folder.iterdir()):
+        if not path.is_file():
+            continue
+        target = folder / kind_of(path)
+        destination = free_path(target / path.name)
+        if dry_run:
+            print(f"would move {path.name} -> {target.name}/{destination.name}")
+            continue
+        target.mkdir(exist_ok=True)
+        shutil.move(str(path), str(destination))
+        print(f"moved {path.name} -> {target.name}/{destination.name}")
+
+
+tidy(PLAYGROUND, dry_run=True)`,
         },
         why: [
           'A dry run is the seat belt of every script that changes things. Real tools have it too: `git clean -n`, `rsync --dry-run`.',
           '`dry_run=True` is the default on purpose. If you forget the argument, the script does the safe thing.',
+          'The dry run even shows `holiday_1.jpg`, because it asks `free_path` too. What you preview is what you get.',
         ],
       },
       {
@@ -221,7 +337,7 @@ const BUILD_PROJECTS = [
         ],
         expected: {
           label: 'tidy.log',
-          text: '2026-12-07 19:11:54  would move Photo.JPG -> images/\n2026-12-07 19:11:54  would move README -> other/\n...',
+          text: '2026-12-07 19:11:54  would move Photo.JPG -> images/Photo.JPG\n2026-12-07 19:11:54  would move README -> other/README\n...',
         },
         hints: [
           'Open a file for adding with `open("tidy.log", "a")` (the `a` is for append). `datetime.now()` gives the time, and an f-string can format it: `f"{datetime.now():%Y-%m-%d %H:%M:%S}"`.',
@@ -229,10 +345,15 @@ const BUILD_PROJECTS = [
         ],
         solution: {
           label: 'tidy.py (the new function)',
-          text:
-            'from datetime import datetime\n\nLOG_FILE = Path("tidy.log")\n\n\n' +
-            'def say(message):\n    print(message)\n    with LOG_FILE.open("a", encoding="utf-8") as log:\n' +
-            '        log.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  {message}\\n")',
+          text: py`from datetime import datetime
+
+LOG_FILE = Path("tidy.log")
+
+
+def say(message):
+    print(message)
+    with LOG_FILE.open("a", encoding="utf-8") as log:
+        log.write(f"{datetime.now():%Y-%m-%d %H:%M:%S}  {message}\n")`,
         },
         why: [
           'If something goes wrong tomorrow, the log tells you what the script did. A script without a log is a script you cannot trust.',
@@ -242,65 +363,125 @@ const BUILD_PROJECTS = [
       },
       {
         title: 'Move the rules to a file',
-        goal: 'The kinds and their extensions live in `config.json`, so anyone can change them without touching code.',
+        goal: 'The kinds and their extensions live in `config.json`, and a mistake in that file gives a clear message, not a wall of red text.',
         task: [
           'Create `config.json` with the same kinds as your dictionary. JSON has no sets, so use lists.',
-          'Write `load_kinds()` that reads the file and returns the dictionary, with every list turned back into a set.',
-          'Delete the old `KINDS` dictionary from the code. Add a `.rar` extension to `archives` in the file and check that it works.',
+          'Write `load_kinds()` that reads the file and returns the dictionary, with every list turned back into a set. Delete the old `KINDS` dictionary.',
+          'Break the file on purpose: leave a comma at the end of a list, delete the file, write `"jpg"` without the dot. Each time the script should stop with **one** clear message.',
         ],
         expected: {
-          label: 'config.json',
-          text: '{\n  "images": [".jpg", ".jpeg", ".png", ".gif"],\n  "documents": [".pdf", ".docx", ".txt"],\n  "archives": [".zip", ".tar", ".gz"]\n}',
+          label: 'terminal',
+          text: '$ python tidy.py        # a comma too many in config.json\nconfig.json is not valid JSON (line 1): Illegal trailing comma before end of array\n\n$ python tidy.py        # "jpg" without a dot\nconfig.json: "jpg" in "images" must start with a dot, like ".jpg"',
         },
         hints: [
-          'Use the `json` module: `json.load(file)` gives you a dictionary. A dictionary comprehension can change every list into a set: `{kind: set(items) for kind, items in data.items()}`.',
-          'Search: "python read json file into dictionary".',
+          'Use the `json` module: `json.load(file)` gives you a dictionary, and it raises `json.JSONDecodeError` when the file is broken. Wrap the reading in `try` / `except`, and stop with `sys.exit("message")`.',
+          'Search: "python read json file into dictionary" and "python try except json.JSONDecodeError".',
         ],
         solution: {
-          label: 'tidy.py (the new part)',
-          text:
-            'import json\n\nCONFIG_FILE = Path("config.json")\n\n\n' +
-            'def load_kinds():\n    with CONFIG_FILE.open(encoding="utf-8") as file:\n' +
-            '        return {kind: set(extensions) for kind, extensions in json.load(file).items()}\n\n\n' +
-            'KINDS = load_kinds()',
+          label: 'config.json and tidy.py (the new part)',
+          text: py`# config.json
+{
+  "images": [".jpg", ".jpeg", ".png", ".gif"],
+  "documents": [".pdf", ".docx", ".txt"],
+  "archives": [".zip", ".tar", ".gz"]
+}
+
+# tidy.py
+import json
+import sys
+
+CONFIG_FILE = Path("config.json")
+
+
+def load_kinds():
+    try:
+        with CONFIG_FILE.open(encoding="utf-8") as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        sys.exit(f"Config file not found: {CONFIG_FILE}")
+    except json.JSONDecodeError as error:
+        sys.exit(f"{CONFIG_FILE} is not valid JSON (line {error.lineno}): {error.msg}")
+
+    for kind, extensions in data.items():
+        for extension in extensions:
+            if not extension.startswith("."):
+                sys.exit(f'{CONFIG_FILE}: "{extension}" in "{kind}" must start with a dot, like ".jpg"')
+    return {kind: set(extensions) for kind, extensions in data.items()}
+
+
+KINDS = load_kinds()`,
         },
         why: [
           'Rules that change often belong in data, not in code. Someone who does not know Python can still edit a JSON file.',
+          'People will make mistakes in a file they edit by hand. A good tool says **what** is wrong and **where**. A traceback of twenty lines helps nobody.',
           'This is the clean-coding idea again: the code says **how**, the config says **what**.',
         ],
       },
       {
         title: 'Run it from the terminal',
-        goal: 'A real command: `python tidy.py some-folder --dry-run`.',
+        goal: 'A real command: `python tidy.py some-folder --dry-run`, with a summary at the end.',
         task: [
           'Use `argparse` to read the folder to tidy and an optional `--dry-run` flag.',
-          'Put the starting code in a function `main()` and call it only when the file is run directly.',
+          'Make `tidy` return the list of moves, as pairs `(source, destination)`.',
+          'Put the starting code in a function `main()` and call it only when the file is run directly. At the end print a summary: how many files, and how many had to be renamed.',
           'If the folder does not exist, stop with a clear message. Try `python tidy.py -h`.',
         ],
         expected: {
           label: 'terminal',
-          text: '$ python tidy.py playground --dry-run\nwould move Photo.JPG -> images/\n...\n\n$ python tidy.py nofolder\nusage: tidy.py [-h] [--dry-run] folder\ntidy.py: error: nofolder is not a folder',
+          text: '$ python tidy.py playground --dry-run\nwould move Photo.JPG -> images/Photo.JPG\n...\nDry run: 9 files would move, 1 would be renamed.\n\n$ python tidy.py nofolder\nusage: tidy.py [-h] [--dry-run] folder\ntidy.py: error: nofolder is not a folder',
         },
         hints: [
-          'Read the `argparse` documentation example: `add_argument("folder", type=Path)` and `add_argument("--dry-run", action="store_true")`. `parser.error("...")` stops with a message.',
+          'Read the `argparse` documentation example: `add_argument("folder", type=Path)` and `add_argument("--dry-run", action="store_true")`. `parser.error("...")` stops with a message. A name that changed is one where `source.name != destination.name`.',
           'Search: "python argparse positional argument and flag example" and "python if __name__ == __main__ why".',
         ],
         solution: {
           label: 'tidy.py (the end of the file)',
-          text:
-            'import argparse\n\n\n' +
-            'def main():\n    parser = argparse.ArgumentParser(description="Sort the files of a folder into folders by type.")\n' +
-            '    parser.add_argument("folder", type=Path, help="the folder to tidy")\n' +
-            '    parser.add_argument("--dry-run", action="store_true", help="only show what would happen")\n' +
-            '    args = parser.parse_args()\n\n' +
-            '    if not args.folder.is_dir():\n        parser.error(f"{args.folder} is not a folder")\n' +
-            '    tidy(args.folder, args.dry_run)\n\n\n' +
-            'if __name__ == "__main__":\n    main()',
+          text: py`import argparse
+
+
+def tidy(folder, dry_run):
+    """Moves every file into the folder of its kind. Returns a list of (source, destination)."""
+    moves = []
+    for path in sorted(folder.iterdir()):
+        if not path.is_file():
+            continue
+        target = folder / kind_of(path)
+        destination = free_path(target / path.name)
+        if dry_run:
+            say(f"would move {path.name} -> {target.name}/{destination.name}")
+        else:
+            target.mkdir(exist_ok=True)
+            shutil.move(str(path), str(destination))
+            say(f"moved {path.name} -> {target.name}/{destination.name}")
+        moves.append((path, destination))
+    return moves
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Sort the files of a folder into folders by type.")
+    parser.add_argument("folder", type=Path, help="the folder to tidy")
+    parser.add_argument("--dry-run", action="store_true", help="only show what would happen")
+    args = parser.parse_args()
+
+    if not args.folder.is_dir():
+        parser.error(f"{args.folder} is not a folder")
+
+    moves = tidy(args.folder, args.dry_run)
+    renamed = sum(1 for source, destination in moves if source.name != destination.name)
+    if args.dry_run:
+        say(f"Dry run: {len(moves)} files would move, {renamed} would be renamed.")
+    else:
+        say(f"Done: {len(moves)} files moved, {renamed} renamed so nothing was overwritten.")
+
+
+if __name__ == "__main__":
+    main()`,
         },
         why: [
           'Until now the folder was written inside the script. Now it is an **input**, so the same script works on any folder.',
           '`--dry-run` is a flag: present means true, absent means false. The script is now safe by default **and** easy to try.',
-          '`if __name__ == "__main__"` means "run this only when the file is started directly", so other scripts can import the functions without running them.',
+          'The summary answers the question you have after every run: "so what happened?"',
+          '`if __name__ == "__main__"` means "run this only when the file is started directly", so other scripts (and tests) can import the functions without running them.',
         ],
       },
       {
@@ -308,7 +489,7 @@ const BUILD_PROJECTS = [
         goal: 'The project is on GitHub with a README that someone else can follow.',
         task: [
           'Write `README.md`: what the script does, how to run it, and an example of the output.',
-          'Add a `.gitignore` for `.venv/`, `playground/` and `tidy.log`.',
+          'Add a `.gitignore` for `.venv/`, `playground/`, `tidy.log` and `__pycache__/`.',
           'Commit in small steps with clean commit messages (see the lesson on commits), then push to a new GitHub repository.',
         ],
         expected: {
@@ -321,14 +502,159 @@ const BUILD_PROJECTS = [
         ],
         solution: {
           label: 'README.md',
-          text:
-            '# tidy\n\nSorts the files of a folder into folders by type.\n\n## Use\n\n```\npython tidy.py ~/Downloads --dry-run   # only show what would happen\npython tidy.py ~/Downloads             # do it\n```\n\n' +
-            'The rules are in `config.json`. Every move is written to `tidy.log`.\n\n## Example\n\n```\nwould move holiday.jpg -> images/\nwould move cv.pdf -> documents/\n```',
+          text: '# tidy\n\nSorts the files of a folder into folders by type. It never overwrites a file.\n\n## Use\n\n```\npython tidy.py ~/Downloads --dry-run   # only show what would happen\npython tidy.py ~/Downloads             # do it\n```\n\n' +
+            'The rules are in `config.json`. Every move is written to `tidy.log`.\n\n## Example\n\n```\nwould move holiday.jpg -> images/holiday_1.jpg\nwould move cv.pdf -> documents/cv.pdf\nDry run: 9 files would move, 1 would be renamed.\n```',
         },
         why: [
           'The README is the front door. Without it, nobody knows what the project does, even if the code is great.',
           'The `.gitignore` keeps the environment, the test files and the log out of the history. They are not part of the project.',
-          'Small commits with clear messages are what a recruiter or a teammate reads first. You will find the history is a kind of story of your project.',
+          'Small commits with clear messages are what a recruiter or a teammate reads first. The history is the story of your project.',
+        ],
+      },
+      {
+        bonus: true,
+        title: 'Bonus: add automatic tests',
+        goal: 'One command that checks the important parts of your script, so you can change it without fear.',
+        task: [
+          'Create `test_tidy.py` with the `unittest` module (it comes with Python, nothing to install).',
+          'Test `kind_of` with a known extension, with capital letters (`.JPG`) and with an unknown one.',
+          'Test `free_path` when the name is free and when it is taken.',
+          'Test `tidy` on a **temporary** folder: a file goes to the right folder, a dry run changes nothing, and an old file is never overwritten.',
+          'Run them with `python -m unittest`.',
+        ],
+        expected: {
+          label: 'terminal',
+          text: '$ python -m unittest\n........\n----------------------------------------------------------------------\nRan 8 tests in 0.006s\n\nOK',
+        },
+        hints: [
+          'A test is a method that starts with `test_` inside a class that extends `unittest.TestCase`. `self.assertEqual(a, b)` and `self.assertTrue(x)` do the checking. `tempfile.TemporaryDirectory()` gives a folder that is deleted afterwards.',
+          'Search: "python unittest example assertEqual" and "python tempfile TemporaryDirectory with".',
+        ],
+        solution: {
+          label: 'test_tidy.py',
+          text: py`import tempfile
+import unittest
+from pathlib import Path
+
+from tidy import free_path, kind_of, tidy
+
+
+class KindOfTest(unittest.TestCase):
+    def test_known_extension(self):
+        self.assertEqual(kind_of(Path("holiday.jpg")), "images")
+
+    def test_capital_letters_count_the_same(self):
+        self.assertEqual(kind_of(Path("Photo.JPG")), "images")
+
+    def test_unknown_extension_is_other(self):
+        self.assertEqual(kind_of(Path("song.mp3")), "other")
+
+
+class FreePathTest(unittest.TestCase):
+    def test_a_free_name_stays(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.jpg"
+            self.assertEqual(free_path(path), path)
+
+    def test_a_taken_name_gets_a_number(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.jpg"
+            path.touch()
+            self.assertEqual(free_path(path).name, "a_1.jpg")
+
+
+class TidyTest(unittest.TestCase):
+    def test_a_file_goes_to_the_folder_of_its_kind(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "a.jpg").touch()
+            tidy(root, dry_run=False)
+            self.assertTrue((root / "images" / "a.jpg").exists())
+
+    def test_a_dry_run_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "a.jpg").touch()
+            tidy(root, dry_run=True)
+            self.assertTrue((root / "a.jpg").exists())
+            self.assertFalse((root / "images").exists())
+
+    def test_an_old_file_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "images").mkdir()
+            (root / "images" / "a.jpg").write_text("old")
+            (root / "a.jpg").write_text("new")
+            tidy(root, dry_run=False)
+            self.assertEqual((root / "images" / "a.jpg").read_text(), "old")
+            self.assertEqual((root / "images" / "a_1.jpg").read_text(), "new")
+
+
+if __name__ == "__main__":
+    unittest.main()`,
+        },
+        why: [
+          'A test is a question you ask the code, and the computer answers it in a blink. After a change you run them all and know in a second if you broke something.',
+          'The tests use a **temporary** folder, so they never touch your real files or your playground.',
+          'The last test is the one for the bug from step 4. Once a bug has a test, it cannot come back unnoticed.',
+          'It works because `tidy.py` only starts `main()` when run directly. Importing it from the test does not run anything.',
+        ],
+      },
+      {
+        bonus: true,
+        title: 'Bonus: undo the last run',
+        goal: 'You sorted the wrong folder? `python tidy.py --undo` puts everything back.',
+        task: [
+          'After a real run, save the list of moves to `last_run.json`: where each file came from and where it went.',
+          'Add a `--undo` flag. It reads the file, moves every file back **in reverse order**, and removes `last_run.json`.',
+          'If there is nothing to undo, say so and stop. The folder argument is not needed with `--undo`, so make it optional.',
+          'Try it: run the script, then `--undo`, and compare the playground with the beginning.',
+        ],
+        expected: {
+          label: 'terminal',
+          text: '$ python tidy.py playground\nDone: 9 files moved, 1 renamed so nothing was overwritten.\n\n$ python tidy.py --undo\nmoved back README\nmoved back Photo.JPG\n...\n\n$ python tidy.py --undo\nNothing to undo.',
+        },
+        hints: [
+          'Paths are not JSON, so save them as strings: `str(path)`. `json.dumps(data, indent=2)` makes the text and `Path.write_text` saves it. `reversed(moves)` walks the list from the end. For an optional positional argument look at `nargs="?"`.',
+          'Search: "python write list of dicts to json file" and "argparse optional positional argument nargs".',
+        ],
+        solution: {
+          label: 'tidy.py (what is new)',
+          text: py`HISTORY_FILE = Path("last_run.json")
+
+
+def save_history(moves):
+    data = [{"from": str(source), "to": str(destination)} for source, destination in moves]
+    HISTORY_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def undo():
+    if not HISTORY_FILE.exists():
+        sys.exit("Nothing to undo.")
+    moves = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+    for move in reversed(moves):
+        shutil.move(move["to"], move["from"])
+        say(f"moved back {Path(move['to']).name}")
+    HISTORY_FILE.unlink()
+
+
+# in main():
+parser.add_argument("folder", type=Path, nargs="?", help="the folder to tidy")
+parser.add_argument("--undo", action="store_true", help="put back the files of the last run")
+args = parser.parse_args()
+
+if args.undo:
+    return undo()
+if args.folder is None or not args.folder.is_dir():
+    parser.error("give me a folder to tidy")
+
+# ... and after a real run, before the summary:
+save_history(moves)`,
+        },
+        why: [
+          'A real undo needs a **record** of what happened. You cannot reverse what you did not write down. Databases and editors do the same.',
+          'Reverse order matters: if two steps touched the same place, you must undo the last one first.',
+          'Try to break it: what if you move a file by hand between the run and the undo? Deciding what the script should do then is the next challenge.',
         ],
       },
     ],

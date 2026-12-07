@@ -147,6 +147,23 @@
   }
 }
 
+/* Bonus steps come after the finished project */
+.bonus-note {
+  margin: 8px 0 0;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font: 500 0.85rem var(--mono);
+}
+
+.build-step.is-bonus {
+  border-style: dashed;
+}
+
+.step-head .chip {
+  margin-left: auto;
+}
+
 /* Hints open one by one; the solution is the last one */
 .hints {
   display: flex;

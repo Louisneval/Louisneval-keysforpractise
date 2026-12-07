@@ -57,7 +57,10 @@
     },
   };
 
-  const doneCount = (project, saved) => project.steps.filter((_, index) => saved[project.id]?.[index]).length;
+  /** Bonus steps do not count: the project is finished when every normal step is done. */
+  const coreSteps = (project) => project.steps.filter((step) => !step.bonus);
+
+  const doneCount = (project, saved) => project.steps.filter((step, index) => !step.bonus && saved[project.id]?.[index]).length;
 
   /* ══════════════════════════════════════════════════════════════════════
      3. The project list
@@ -72,10 +75,11 @@
       </div>`;
     if (project.soon) return `<li><div class="lesson-card soon">${body}<span class="chip">Coming soon</span></div></li>`;
     const done = doneCount(project, saved);
+    const total = coreSteps(project).length;
     const chip =
-      done === project.steps.length
+      done === total
         ? '<span class="chip done">Done</span>'
-        : `<span class="chip">${done ? `${done}/${project.steps.length} steps` : `${project.language} · ${project.steps.length} steps`}</span>`;
+        : `<span class="chip">${done ? `${done}/${total} steps` : `${project.language} · ${total} steps`}</span>`;
     return `<li><a class="lesson-card" href="#${project.id}">${body}${chip}</a></li>`;
   };
 
@@ -109,10 +113,11 @@
     </div>`;
 
   const renderStep = (step, index, done) => `
-    <section class="build-step${done ? ' is-done' : ''}" data-step="${index}">
+    <section class="build-step${done ? ' is-done' : ''}${step.bonus ? ' is-bonus' : ''}" data-step="${index}">
       <header class="step-head">
         <span class="number">${index + 1}</span>
         <h3>${escapeHtml(step.title)}</h3>
+        ${step.bonus ? '<span class="chip">Bonus</span>' : ''}
       </header>
 
       <p class="goal"><strong>Goal.</strong> ${inline(step.goal)}</p>
@@ -158,9 +163,15 @@
         </div>
 
         <p class="how-to">Do it on your own computer, one step at a time. If you get stuck, open the hints one by one. Getting an error and finding out why is the real learning.</p>
-        <p class="progress-line" aria-live="polite"><span>${finished}/${project.steps.length}</span> steps done</p>
+        <p class="progress-line" aria-live="polite"><span>${finished}/${coreSteps(project).length}</span> steps done</p>
 
-        ${project.steps.map((step, index) => renderStep(step, index, Boolean(saved[index]))).join('')}
+        ${project.steps
+          .map((step, index) => {
+            const firstBonus = step.bonus && !project.steps[index - 1]?.bonus;
+            const divider = firstBonus ? '<p class="bonus-note">The project is finished. These steps are extra, for when you want more.</p>' : '';
+            return divider + renderStep(step, index, Boolean(saved[index]));
+          })
+          .join('')}
       </article>`;
   };
 
@@ -188,7 +199,7 @@
     section.classList.toggle('is-done', done);
     button.setAttribute('aria-pressed', String(done));
     button.textContent = done ? 'Done ✓' : 'I did this step';
-    view.querySelector('.progress-line span').textContent = `${doneCount(project, progress.read())}/${project.steps.length}`;
+    view.querySelector('.progress-line span').textContent = `${doneCount(project, progress.read())}/${coreSteps(project).length}`;
   };
 
   document.addEventListener('click', (event) => {
