@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'learn-lessons.js'), 'utf8'), { filename: 'learn-lessons.js' });
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'learn', 'learn-lessons.js'), 'utf8'), { filename: 'learn-lessons.js' });
 
 const STEP_TYPES = ['text', 'code', 'compare', 'github', 'quiz', 'try', 'rename', 'remember'];
 

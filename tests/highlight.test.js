@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'highlight.js'), 'utf8'));
+vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'practice', 'highlight.js'), 'utf8'));
 
 /** The colour kind of the characters of `word`, found inside `text`. */
 const kindsOf = (text, language, word) => {

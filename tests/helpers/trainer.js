@@ -57,14 +57,14 @@ let dataLoaded = false;
 const loadData = () => {
   if (dataLoaded) return;
   for (const file of ['highlight.js', 'lessons.js']) {
-    vm.runInThisContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), { filename: file });
+    vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'practice', file), 'utf8'), { filename: file });
   }
   dataLoaded = true;
 };
 
 /** app.js keeps everything private, so the tests add one line at its very end to reach the state. */
 const loadApp = () => {
-  const source = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const source = fs.readFileSync(path.join(ROOT, 'practice', 'app.js'), 'utf8');
   const hooked = source.replace(
     /selectLesson\('t-py'\);\s*\}\)\(\);\s*$/,
     "selectLesson('t-py');\n  globalThis.__trainer = { state, LESSONS, selectLesson };\n})();",
