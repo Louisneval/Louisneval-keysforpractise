@@ -310,8 +310,112 @@ const LEARN_LESSONS = [
       },
     ],
   },
+  {
+    id: 'functions',
+    category: 'clean',
+    title: 'Keep functions small',
+    summary: 'One function, one job.',
+    minutes: 5,
+    steps: [
+      {
+        type: 'text',
+        heading: 'Why it matters',
+        body: [
+          'A function is a tiny machine with a name. If it does five things, the name can only describe one of them, and the reader has to read all the lines to find out the rest.',
+          'Here is a function that does a lot:',
+        ],
+      },
+      {
+        type: 'code',
+        label: 'before.js',
+        text:
+          'function handleOrder(order) {\n' +
+          '  if (!order.items.length) throw new Error("Empty order");\n' +
+          '  let total = 0;\n' +
+          '  for (const item of order.items) total += item.priceCents * item.amount;\n' +
+          '  if (order.coupon === "SAVE10") total = total * 0.9;\n' +
+          '  database.save({ ...order, total });\n' +
+          '  sendEmail(order.email, "Thanks for your order!");\n' +
+          '}',
+      },
+      {
+        type: 'text',
+        body: ['It checks the order, adds up the price, applies a coupon, saves to the database and sends an email. That is five jobs under the name `handleOrder`.'],
+      },
+      {
+        type: 'text',
+        heading: 'A few habits',
+        list: [
+          'One function, **one job**. If you need the word "and" to describe it, split it.',
+          'Name the job. If you cannot find a clear name, the function probably does too much.',
+          'Short is good, but the real test is: can you understand it **without scrolling**?',
+          'Few arguments. Three or more is a sign that something wants to be an object.',
+          'Pull out a piece when you want to put a comment above it. The comment becomes the name.',
+        ],
+      },
+      {
+        type: 'text',
+        body: ['The same code, split by job. The main function now reads like a short story:'],
+      },
+      {
+        type: 'code',
+        label: 'after.js',
+        text:
+          'function placeOrder(order) {\n' +
+          '  checkNotEmpty(order);\n' +
+          '  const total = priceWithCoupon(order);\n' +
+          '  database.save({ ...order, total });\n' +
+          '  sendThankYouEmail(order.email);\n' +
+          '}\n\n' +
+          'function checkNotEmpty(order) {\n' +
+          '  if (!order.items.length) throw new Error("Empty order");\n' +
+          '}\n\n' +
+          'function priceWithCoupon(order) {\n' +
+          '  const total = order.items.reduce((sum, item) => sum + item.priceCents * item.amount, 0);\n' +
+          '  return order.coupon === "SAVE10" ? total * 0.9 : total;\n' +
+          '}',
+      },
+      {
+        type: 'text',
+        body: ['You can read `placeOrder` in five seconds. If the coupon rule changes, you know exactly where to go, and you do not touch the code that saves or sends.'],
+      },
+      {
+        type: 'compare',
+        bad: ['handleOrder()', 'processData()', 'doEverything()', 'saveAndSendEmail()'],
+        good: ['placeOrder()', 'priceWithCoupon()', 'checkNotEmpty()', 'sendThankYouEmail()'],
+      },
+      {
+        type: 'quiz',
+        question: 'A function is called `saveUserAndSendEmail`. What is the best fix?',
+        options: [
+          { text: 'Keep it, the name is honest.', why: 'The name is honest, but it tells you the function has two jobs.' },
+          { text: 'Split it into `saveUser` and `sendEmail`.', correct: true, why: 'Each one has one job and a clear name. You can also use them separately.' },
+          { text: 'Rename it to `handleUser`.', why: 'A vaguer name hides the two jobs, it does not remove them.' },
+        ],
+      },
+      {
+        type: 'quiz',
+        question: 'You wrote a comment "// calculate the total price" above ten lines inside a long function. What helps most?',
+        options: [
+          { text: 'Make the comment bigger.', why: 'A bigger comment is still more text to read.' },
+          { text: 'Move those lines into `calculateTotalPrice()`.', correct: true, why: 'The comment turns into the name, and the long function gets shorter.' },
+          { text: 'Delete the comment and keep the lines.', why: 'The reader now has ten lines to decode with no hint.' },
+        ],
+      },
+      {
+        type: 'text',
+        heading: 'Do not overdo it',
+        body: [
+          'Small does not mean tiny. A function with one obvious line that is used once may be clearer inline. Split when it makes the reading easier, not to hit a number of lines.',
+        ],
+      },
+      {
+        type: 'remember',
+        text: 'One function, one job. If you need "and" to describe it, or a comment to explain a block, split it and give the piece a name.',
+      },
+    ],
+  },
   /* ── Coming soon ─────────────────────────────────────────────────────── */
-  { id: 'functions', category: 'clean', soon: true, title: 'Keep functions small', summary: 'One function, one job.' },
   { id: 'comments', category: 'clean', soon: true, title: 'Comments: when and when not', summary: 'Say why, not what.' },
   { id: 'repeat', category: 'clean', soon: true, title: "Don't repeat yourself", summary: 'And when a little copying is fine.' },
   { id: 'errors', category: 'clean', soon: true, title: 'Error messages that help', summary: 'Tell the reader what went wrong and what to do.' },
