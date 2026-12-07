@@ -6,8 +6,13 @@
 #   # #####   #   ####                 ####  ###  ####  #####
 ```
 
-**A typing trainer for programmers.** Not a quiz about code. A gym for your fingers:
-terminal commands, SQL, editor shortcuts, and the weird symbols that live in real code.
+**A typing trainer for programmers, with a place to learn clean coding.**
+Two pages on one site:
+
+- **Practice** is a gym for your fingers: terminal commands, SQL, editor
+  shortcuts and the weird symbols that live in real code.
+- **Learn** is a set of short tutorials about writing code other people can
+  read: clean commits, good names and more. A small robot cat guides you.
 
 ```
         .---------------------------------------------------------.
@@ -24,18 +29,18 @@ terminal commands, SQL, editor shortcuts, and the weird symbols that live in rea
 
 ---
 
-## What is inside
+## Practice
 
 ```
  +-----------+     +-----------+     +----------------+     +-----------+
  | TERMINAL  | --> |    SQL    | --> | VISUAL STUDIO  | --> |   CODE    |
- | 11 lessons|     | 4 lessons |     |  13 lessons    |     | 9 snippets|
+ | 14 lessons|     | 4 lessons |     |  12 lessons    |     | 9 snippets|
  +-----------+     +-----------+     +----------------+     +-----------+
   type commands     type queries      press shortcuts        type real code
   see the output    see the table     see the result         with brackets
 ```
 
-37 lessons in total, 36 editor shortcuts in the drill.
+39 lessons in total.
 
 ### 1. Terminal
 
@@ -60,8 +65,8 @@ C:\dev\hello> python hello.py
 Hello, World!
 ```
 
-Python, JavaScript, C, C++, Java, Go, Rust, C#, plus Git, venv + pip and npm.
-On Mac the prompt becomes `~/dev %` and the commands switch to zsh style
+Python, JavaScript, C, C++, Java, Go, Rust, C#, plus Git, venv + pip, npm and
+Docker. On Mac the prompt becomes `~/dev %` and the commands switch to zsh style
 (`python3`, `cat`, `./hello`). nano is built into macOS; on Windows it comes
 with Git Bash and WSL.
 
@@ -79,21 +84,9 @@ Keywords are uppercase, so your Shift finger gets a workout.
 
 ### 3. Visual Studio (and VS Code)
 
-Two kinds of practice.
-
-**Shortcut drill.** 12 random shortcuts out of 36. Hide the keycaps and they
-appear after 4 seconds if you are stuck.
-
-```
-   Comment selection
-
-   +------+  +---+      then      +------+  +---+
-   | Ctrl |  | K |               | Ctrl |  | C |
-   +------+  +---+               +------+  +---+
-```
-
-**Editor lessons.** Type code and press shortcuts like in a real editor, and
-watch what happens.
+Type code and press shortcuts like in a real editor, and watch what happens.
+A dot on the tab shows unsaved changes, and a shortcut that teaches something
+makes the editor glow once.
 
 ```
    F9    ->  (o) red dot on line 13            [breakpoint]
@@ -128,9 +121,7 @@ Indentation fills itself in after Enter, so you only practice the hard stuff:
    { }  [ ]  ( )  =>  ::  <>  ->  !=  ;  `  $ {  |  &  \n
 ```
 
----
-
-## Windows or Mac
+### Windows or Mac
 
 Flip the switch in the top right corner.
 
@@ -145,9 +136,11 @@ Flip the switch in the top right corner.
 ```
 
 Visual Studio for Mac was retired, so the Mac mode follows VS Code.
-On a MacBook hold `fn` together with F1 to F12.
+On a MacBook hold `fn` together with F1 to F12. Shortcuts with symbols such as
+`/` also work on other keyboard layouts, for example Finnish.
+A lesson you finish on one system shows as done on the other too.
 
-## How the typing works
+### How the typing works
 
 ```
    typed key is right  ->  green letter
@@ -157,7 +150,30 @@ On a MacBook hold `fn` together with F1 to F12.
 ```
 
 Stats on top: **time**, **WPM**, **accuracy**, **errors**. Your best result per
-lesson is remembered in your browser.
+lesson and your daily streak are remembered in your browser.
+
+---
+
+## Learn
+
+Short lessons with text, examples, quizzes and small "try it" tasks, grouped
+in categories:
+
+```
+   Clean coding             Git habits              Reading and fixing code
+   ----------------------   ---------------------   -------------------------
+   [x] Clean commits        [ ] Small commits       [ ] Read an error message
+   [x] Good names           [ ] Branches and PRs    [ ] Debug step by step
+   [ ] Small functions      [ ] What not to commit  [ ] Ask a good question
+   [ ] Comments             [ ] Undo safely
+   [ ] Don't repeat
+   [ ] Error messages
+   [ ] A good README
+```
+
+Lessons marked "soon" are on the way. Progress is kept in your browser.
+
+---
 
 ## Good to know
 
@@ -173,10 +189,10 @@ lesson is remembered in your browser.
 
 ```
    Day 1-2   Terminal: Python + Git            (10 min)
-   Day 3-4   Shortcut drill, 3 rounds          (10 min)
+   Day 3-4   Visual Studio shortcuts           (10 min)
    Day 5     Emmet: list, nav, card            (10 min)
    Day 6     Code snippets with brackets       (10 min)
-   Day 7     Beat your own best time           (for glory)
+   Day 7     A Learn lesson, then beat your best time
 ```
 
 ```
@@ -185,7 +201,58 @@ lesson is remembered in your browser.
         |_||_|        "I did not even look at the keyboard."
 ```
 
-Happy typing.
+---
+
+## Project structure
+
+```
+   index.html        Practice page (stays in the root for GitHub Pages)
+   learn.html        Learn page
+   style.css         Styles shared by both pages
+   practice/         Code of the Practice page
+     app.js            the trainer: typing, nano, editor, streak
+     lessons.js        all lessons and snippets (data)
+     highlight.js      syntax colours
+     intro.js, intro.css   the welcome screen
+   learn/            Code of the Learn page
+     learn.js          the renderer: steps, quizzes, progress
+     learn-lessons.js  all lessons and categories (data)
+     learn.css         styles of the Learn page
+   assets/           Images (the mascot)
+   tests/            Automatic tests
+   .github/          The workflow that runs the tests
+```
+
+No build step and no dependencies: plain HTML, CSS and JavaScript.
+
+## Run and test
+
+Open `index.html` in a browser, or start any static server in the folder:
+
+```
+python3 -m http.server
+```
+
+Tests need Node 22 or newer:
+
+```
+npm test
+```
+
+They check that every lesson can be finished, that saving in nano works, that
+progress and streaks are stored right, and that both pages link to files that
+exist. GitHub runs them on every push.
+
+## Contributing
+
+- A new **Practice** lesson goes into `practice/lessons.js`. Copy a similar
+  lesson and change it.
+- A new **Learn** lesson goes into `learn/learn-lessons.js`. Replace a `soon`
+  placeholder or add a lesson from steps (`text`, `code`, `compare`, `quiz`,
+  `try` and others).
+- Run `npm test` before you open a pull request.
+- Keep commits small and the messages short, like `feat: add a Vim lesson`
+  or `fix: Tab works in nano`.
 
 ## License
 
