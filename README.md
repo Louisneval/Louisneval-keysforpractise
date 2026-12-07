@@ -7,12 +7,14 @@
 ```
 
 **A typing trainer for programmers, with a place to learn clean coding.**
-Two pages on one site:
+Three pages on one site:
 
 - **Practice** is a gym for your fingers: terminal commands, SQL, editor
   shortcuts and the weird symbols that live in real code.
 - **Learn** is a set of short tutorials about writing code other people can
   read: clean commits, good names and more. A small robot cat guides you.
+- **Build** is for real projects you make yourself on your own computer. The
+  page shows the way and explains every file and step. The errors are yours to fix.
 
 ```
         .---------------------------------------------------------.
@@ -175,6 +177,24 @@ Lessons marked "soon" are on the way. Progress is kept in your browser.
 
 ---
 
+## Build
+
+Projects with steps. Each step has a goal, a task, the output you should see,
+two hints (where to look, how to search the web) and the solution, closed by
+default. Then a short "why we do this".
+
+```
+   Starter projects                 Big projects
+   ------------------------------   ------------------------------
+   [x] Folder tidy-up script        [ ] Habit tracker API
+       (Python, 9 steps)
+```
+
+Everything runs on your computer, so the page only explains and keeps track
+of the steps you finished.
+
+---
+
 ## Good to know
 
 ```
@@ -208,7 +228,8 @@ Lessons marked "soon" are on the way. Progress is kept in your browser.
 ```
    index.html        Practice page (stays in the root for GitHub Pages)
    learn.html        Learn page
-   style.css         Styles shared by both pages
+   build.html        Build page
+   style.css         Styles shared by all pages
    practice/         Code of the Practice page
      app.js            the trainer: typing, nano, editor, streak
      lessons.js        all lessons and snippets (data)
@@ -218,6 +239,10 @@ Lessons marked "soon" are on the way. Progress is kept in your browser.
      learn.js          the renderer: steps, quizzes, progress
      learn-lessons.js  all lessons and categories (data)
      learn.css         styles of the Learn page
+   build/            Code of the Build page
+     build.js          the renderer: steps, hints, progress
+     build-projects.js all projects (data)
+     build.css         styles of the Build page
    assets/           Images (the mascot)
    tests/            Automatic tests
    .github/          The workflow that runs the tests
@@ -240,7 +265,7 @@ npm test
 ```
 
 They check that every lesson can be finished, that saving in nano works, that
-progress and streaks are stored right, and that both pages link to files that
+progress and streaks are stored right, and that all pages link to files that
 exist. GitHub runs them on every push.
 
 ## Contributing
@@ -250,6 +275,8 @@ exist. GitHub runs them on every push.
 - A new **Learn** lesson goes into `learn/learn-lessons.js`. Replace a `soon`
   placeholder or add a lesson from steps (`text`, `code`, `compare`, `quiz`,
   `try` and others).
+- A new **Build** project goes into `build/build-projects.js`. Try every
+  solution on a real computer before you add it.
 - Run `npm test` before you open a pull request.
 - Keep commits small and the messages short, like `feat: add a Vim lesson`
   or `fix: Tab works in nano`.
