@@ -164,7 +164,7 @@ in categories:
    ----------------------   ---------------------   -------------------------
    [x] Clean commits        [ ] Small commits       [ ] Read an error message
    [x] Good names           [ ] Branches and PRs    [ ] Debug step by step
-   [ ] Small functions      [ ] What not to commit  [ ] Ask a good question
+   [x] Small functions      [ ] What not to commit  [ ] Ask a good question
    [ ] Comments             [ ] Undo safely
    [ ] Don't repeat
    [ ] Error messages
