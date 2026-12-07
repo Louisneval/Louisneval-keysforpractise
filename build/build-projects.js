@@ -87,7 +87,7 @@ if name == "Anna":            # do something only if it is true
         title: 'Create the project',
         goal: 'A project folder with its own Python environment, and a script that runs.',
         example: {
-          intro: 'Type these commands in the terminal, one by one.',
+          intro: 'These commands make the project folder and a private box for its Python packages.',
           label: 'terminal',
           text: py`mkdir tidy-project            # make a new folder
 cd tidy-project               # go into it
@@ -121,7 +121,7 @@ source .venv/bin/activate     # turn it on (Mac and Linux)
         title: 'Make one folder and one file',
         goal: 'A script that creates a folder and an empty file inside it.',
         example: {
-          intro: 'Put this in a new file `make_playground.py` and run it.',
+          intro: 'This code makes a folder and one empty file inside it.',
           label: 'make_playground.py',
           text: py`from pathlib import Path
 
@@ -229,7 +229,7 @@ print(f"Created {len(FILES)} empty files and images/holiday.jpg in {PLAYGROUND}/
         title: 'Sort the files by type',
         goal: 'The script lists every file in the playground and says which kind it is.',
         example: {
-          intro: 'First look at what a path can tell you. Then see a small function that decides the kind. Run it.',
+          intro: 'A path can tell you its name and its ending. A small function can use that to decide the kind.',
           label: 'example',
           text: py`from pathlib import Path
 
@@ -255,6 +255,7 @@ print(kind_of(path))  # images`,
           ],
         },
         task: [
+          'Try the example first: save it in a file `example.py` and run it.',
           'Make a new `tidy.py` (the old one with `print` can go).',
           'Make a dictionary `KINDS` with the kinds `images` (`.jpg`, `.jpeg`, `.png`, `.gif`), `documents` (`.pdf`, `.docx`, `.txt`) and `archives` (`.zip`, `.tar`, `.gz`).',
           'Write `kind_of(path)`. It returns the kind of a file, or `"other"` if it is not in the dictionary.',
@@ -374,7 +375,7 @@ tidy(PLAYGROUND)`,
         title: 'Never overwrite a file',
         goal: 'If a file with that name is already there, the new one gets another name, like `holiday_1.jpg`.',
         example: {
-          intro: 'A path can give you the pieces of its name. With them you can build a new name. Run it.',
+          intro: 'A path can give you the pieces of its name. With them you can build a new name.',
           label: 'example',
           text: py`from pathlib import Path
 
@@ -391,6 +392,7 @@ print(path.with_name(f"{path.stem}_1{path.suffix}"))  # playground/images/holida
           ],
         },
         task: [
+          'Try the example first: save it as `example.py` and run it.',
           'Write a function `free_path(path)`. If nothing exists at `path`, return it.',
           'If it exists, try `name_1.ext`, then `name_2.ext`, and so on, until one is free. Return that one. (A `while True:` loop with a counter works.)',
           'Use it in `tidy`: ask `free_path` for the destination, move the file there, and print the **real** new name.',
@@ -437,7 +439,7 @@ def tidy(folder):
         title: 'Add a safe mode',
         goal: 'A dry run that only says what would happen, and changes nothing.',
         example: {
-          intro: 'An `if` chooses between two things. Run it, then change `True` to `False` and run it again.',
+          intro: 'An `if` chooses between two things.',
           label: 'example',
           text: py`dry_run = True
 
@@ -448,6 +450,7 @@ else:
           lines: ['`if` runs the first part when the value is `True`, and the part after `else` when it is `False`.'],
         },
         task: [
+          'Try the example first: run it, then change `True` to `False` and run it again.',
           'Give `tidy` a second argument `dry_run`.',
           'When it is true, print `would move ...` and do **not** touch the files. Do not even make the folders.',
           'Run it as a dry run first. Check that the playground did not change. Then run it for real.',
@@ -488,7 +491,7 @@ tidy(PLAYGROUND, dry_run=True)`,
         title: 'Keep a log',
         goal: 'Every line the script prints is also saved in `tidy.log`, with the time.',
         example: {
-          intro: 'This adds one line to a file. Run it twice and open `hello.log`.',
+          intro: 'This adds one line to a file.',
           label: 'example',
           text: py`from datetime import datetime
 
@@ -502,6 +505,7 @@ with open("hello.log", "a") as log:
           ],
         },
         task: [
+          'Try the example first: run it twice, then open `hello.log`.',
           'Write a function `say(message)`. It prints the message **and** adds it to `tidy.log` with the date and time (`%Y-%m-%d %H:%M:%S`).',
           'Use `say` instead of `print` in `tidy`.',
           'Run the script twice and open `tidy.log`.',
@@ -609,7 +613,7 @@ KINDS = load_kinds()`,
         title: 'Run it from the terminal',
         goal: 'A real command: `python tidy.py some-folder --dry-run`, with a summary at the end.',
         example: {
-          intro: 'Save this as `hello.py`. Run `python hello.py Anna` and then `python hello.py Anna --loud`.',
+          intro: 'This script reads a name and a flag from the terminal.',
           label: 'hello.py',
           text: py`import argparse
 
@@ -626,6 +630,7 @@ print(args.name.upper() if args.loud else args.name)`,
           ],
         },
         task: [
+          'Try the example first: save it as `hello.py`, run `python hello.py Anna`, then `python hello.py Anna --loud`.',
           'Use `argparse` to read the folder to tidy, and a `--dry-run` flag.',
           'Make `tidy` return the list of moves, as pairs `(source, destination)`.',
           'Put the starting code in a function `main()`, and call it only when the file is run directly (`if __name__ == "__main__":`).',
@@ -723,7 +728,7 @@ if __name__ == "__main__":
         title: 'Bonus: add automatic tests',
         goal: 'One command that checks the important parts of your script, so you can change it without fear.',
         example: {
-          intro: 'A test is a small function that asks the code a question. Save this as `test_example.py` and run `python -m unittest`.',
+          intro: 'A test is a small function that asks the code a question.',
           label: 'test_example.py',
           text: py`import unittest
 
@@ -742,6 +747,7 @@ if __name__ == "__main__":
           ],
         },
         task: [
+          'Try the example first: save it as `test_example.py` and run `python -m unittest`.',
           'Create `test_tidy.py`. Import what you test: `from tidy import free_path, kind_of, tidy`.',
           'Test `kind_of` with a known extension, with capital letters (`.JPG`) and with an unknown one.',
           'Test `free_path` when the name is free and when it is taken.',
@@ -831,7 +837,7 @@ if __name__ == "__main__":
         title: 'Bonus: undo the last run',
         goal: 'You sorted the wrong folder? `python tidy.py --undo` puts everything back.',
         example: {
-          intro: 'To undo something, you must write down what you did. This turns a list into text and back. Run it.',
+          intro: 'To undo something, you must write down what you did. This turns a list into text and back.',
           label: 'example',
           text: py`import json
 
@@ -845,6 +851,7 @@ print(back[0]["to"])                 # a/images/x.jpg`,
           ],
         },
         task: [
+          'Try the example first and run it.',
           'After a real run, save the moves in `last_run.json`: where each file came from and where it went. Paths are not JSON, so use `str(path)`.',
           'Add a `--undo` flag. It reads the file, moves every file back **in reverse order** (`reversed(moves)`), and deletes `last_run.json` (`.unlink()`).',
           'If there is nothing to undo, say so and stop. With `--undo` the folder is not needed, so make it optional (`nargs="?"`).',
