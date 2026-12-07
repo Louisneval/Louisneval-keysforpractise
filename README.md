@@ -187,7 +187,7 @@ default. Then a short "why we do this".
    Starter projects                 Big projects
    ------------------------------   ------------------------------
    [x] Folder tidy-up script        [ ] Habit tracker API
-       (Python, 10 steps + 2 bonus)
+       (Python, 11 steps + 2 bonus)
 ```
 
 Everything runs on your computer, so the page only explains and keeps track
