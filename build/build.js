@@ -60,6 +60,11 @@
   /** Bonus steps do not count: the project is finished when every normal step is done. */
   const coreSteps = (project) => project.steps.filter((step) => !step.bonus);
 
+  const bonusNote = (project) => {
+    const bonus = project.steps.length - coreSteps(project).length;
+    return bonus ? ` (+${bonus} bonus)` : '';
+  };
+
   const doneCount = (project, saved) => project.steps.filter((step, index) => !step.bonus && saved[project.id]?.[index]).length;
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -129,6 +134,26 @@
       ${lines.length ? `<ul>${lines.map((line) => `<li>${inline(line)}</li>`).join('')}</ul>` : ''}
     </section>`;
 
+  const renderWarning = (text) => `<p class="warning"><strong>Careful.</strong> ${inline(text)}</p>`;
+
+  const renderCheck = (items) => `
+    <div class="check">
+      <h4>You are done if</h4>
+      <ul>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>
+    </div>`;
+
+  const renderTrouble = (items) => `
+    <div class="trouble">
+      <h4>If you see an error</h4>
+      <ul>${items.map(({ error, fix }) => `<li><strong>${inline(error)}</strong>: ${inline(fix)}</li>`).join('')}</ul>
+    </div>`;
+
+  /** The solution can be one snippet or a list of them. */
+  const renderSolution = (solution) => {
+    const snippets = [].concat(solution);
+    return `<details class="solution"><summary>The solution (try on your own first)</summary>${snippets.map(renderSnippet).join('')}</details>`;
+  };
+
   const renderStep = (step, index, done) => `
     <section class="build-step${done ? ' is-done' : ''}${step.bonus ? ' is-bonus' : ''}" data-step="${index}">
       <header class="step-head">
@@ -139,6 +164,8 @@
 
       <p class="goal"><strong>Goal.</strong> ${inline(step.goal)}</p>
 
+      ${step.warning ? renderWarning(step.warning) : ''}
+
       ${step.example ? renderExample(step.example) : ''}
 
       <h4>Your task</h4>
@@ -147,10 +174,13 @@
       <h4>What you should see</h4>
       ${renderSnippet(step.expected)}
 
+      ${step.check ? renderCheck(step.check) : ''}
+      ${step.trouble ? renderTrouble(step.trouble) : ''}
+
       <div class="hints">
         <details><summary>Hint 1: where to look</summary><p>${inline(step.hints[0])}</p></details>
         <details><summary>Hint 2: how to search for it</summary><p>${inline(step.hints[1])}</p></details>
-        <details class="solution"><summary>The solution (try on your own first)</summary>${renderSnippet(step.solution)}</details>
+        ${step.solution ? renderSolution(step.solution) : ''}
       </div>
 
       <div class="why">
@@ -181,10 +211,12 @@
           </section>
         </div>
 
+        ${project.warning ? renderWarning(project.warning) : ''}
+
         ${project.before ? renderBefore(project.before) : ''}
 
         <p class="how-to">Do it on your own computer, one step at a time. Each step starts with a small example: run it first, then do the task. If you get stuck, open the hints one by one. On the web you will find other code for the same job. That is normal: if it works, it is fine. An error that you find and fix yourself is the real learning.</p>
-        <p class="progress-line" aria-live="polite"><span>${finished}/${coreSteps(project).length}</span> steps done</p>
+        <p class="progress-line" aria-live="polite"><span>${finished}/${coreSteps(project).length}</span> steps done${bonusNote(project)}</p>
 
         ${project.steps
           .map((step, index) => {

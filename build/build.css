@@ -168,6 +168,32 @@
   background: var(--panel);
 }
 
+/* Warnings, the self-check and common errors */
+.warning {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--line));
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
+}
+
+.check,
+.trouble {
+  padding: 2px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.check {
+  border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+}
+
+.check li::marker {
+  content: '✓  ';
+  color: var(--good);
+}
+
 /* Bonus steps come after the finished project */
 .bonus-note {
   margin: 8px 0 0;
