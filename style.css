@@ -1418,54 +1418,25 @@ kbd.mask {
   z-index: -1;
   border-radius: 9px;
   background: var(--accent);
-  view-transition-name: nav-pill;
 }
 
 @view-transition {
   navigation: auto;
 }
 
-/* Three layers, from the back: the bar, the bubble, the labels. The labels are on
-   top, so the text stays readable while the bubble slides under it. */
-.site-nav {
-  view-transition-name: nav-track;
-}
-
-.site-nav a[href="index.html"] { view-transition-name: nav-practice; }
-.site-nav a[href="learn.html"] { view-transition-name: nav-learn; }
-.site-nav a[href="build.html"] { view-transition-name: nav-build; }
-
+/* The page fades quickly. The bubble itself grows softly under the active label. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: .4s;
+  animation-duration: .18s;
 }
 
-::view-transition-group(nav-track) {
-  z-index: 1;
+.nav-pill {
+  animation: nav-pill-in .3s ease-out;
 }
 
-::view-transition-group(nav-pill) {
-  z-index: 2;
-  animation-duration: .7s;
-  animation-timing-function: cubic-bezier(.4, 0, .15, 1.06);
-}
-
-::view-transition-group(nav-practice),
-::view-transition-group(nav-learn),
-::view-transition-group(nav-build) {
-  z-index: 3;
-  animation-duration: .4s;
-}
-
-::view-transition-image-pair(nav-pill) {
-  animation: nav-bubble .7s ease-in-out;
-}
-
-@keyframes nav-bubble {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.1, .92); }
-  70% { transform: scale(.97, 1.04); }
-  100% { transform: scale(1); }
+@keyframes nav-pill-in {
+  from { opacity: 0; transform: scale(.7); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
