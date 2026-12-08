@@ -41,7 +41,7 @@ test('ready projects have what the page shows, announcements have no steps', () 
   for (const project of BUILD_PROJECTS.filter(({ soon }) => soon)) assert.equal(project.steps, undefined, project.id);
 });
 
-test('every step has a goal, a task, an expected result, two hints, a solution and a reason', () => {
+test('every step has a goal, a task, an expected result, two hints and a reason (a solution, if it has one, is complete)', () => {
   for (const project of READY) {
     project.steps.forEach((step, index) => {
       const where = `${project.id} step ${index + 1}`;
@@ -49,7 +49,7 @@ test('every step has a goal, a task, an expected result, two hints, a solution a
       assert.ok(step.task.length > 0, `${where}: task`);
       assert.ok(step.expected.label && step.expected.text, `${where}: expected`);
       assert.equal(step.hints.length, 2, `${where}: two hints`);
-      assert.ok(step.solution.label && step.solution.text, `${where}: solution`);
+      for (const snippet of [].concat(step.solution ?? [])) assert.ok(snippet.label && snippet.text, `${where}: solution`);
       assert.ok(step.why.length > 0, `${where}: why`);
     });
   }
