@@ -1373,7 +1373,7 @@ kbd.mask {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   14. Site navigation: Practice and Learn
+   14. Site navigation: Practice, Learn and Build
    ══════════════════════════════════════════════════════════════════════ */
 .site-nav {
   display: flex;
@@ -1385,18 +1385,20 @@ kbd.mask {
   background: var(--panel);
 
   & a {
+    position: relative;
+    isolation: isolate;
     padding: 5px 14px;
     border-radius: 9px;
     color: var(--muted);
     font: 500 0.9rem var(--mono);
     text-decoration: none;
+    transition: color .2s;
 
     &:hover {
       color: var(--ink);
     }
 
     &[aria-current="page"] {
-      background: var(--accent);
       color: var(--accent-ink);
     }
 
@@ -1406,3 +1408,51 @@ kbd.mask {
     }
   }
 }
+
+/* The coloured bubble behind the current page. It has its own name, so on a page
+   change the browser slides it from the old place to the new one like a drop of
+   water, while the rest of the page fades. Browsers without support just switch. */
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  background: var(--accent);
+  view-transition-name: nav-pill;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+.site-nav {
+  view-transition-name: site-nav;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .35s;
+}
+
+::view-transition-group(nav-pill) {
+  animation-duration: .6s;
+  animation-timing-function: cubic-bezier(.34, 1.4, .5, 1);
+}
+
+::view-transition-image-pair(nav-pill) {
+  animation: nav-bubble .6s ease-in-out;
+}
+
+@keyframes nav-bubble {
+  0% { transform: scale(1); opacity: 1; }
+  30% { transform: scale(1.14, .86); opacity: .8; }
+  65% { transform: scale(.96, 1.07); opacity: .85; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
