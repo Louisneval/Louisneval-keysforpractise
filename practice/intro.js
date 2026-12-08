@@ -43,6 +43,14 @@
     /* Storage can be blocked: just play the intro. */
   }
 
+  // Play the intro once per visit. Coming back from the Learn or Build page does not replay it.
+  try {
+    if (sessionStorage.getItem('kk-intro-seen') === 'true') return;
+    sessionStorage.setItem('kk-intro-seen', 'true');
+  } catch {
+    /* Storage can be blocked: just play the intro. */
+  }
+
   /* ── Helpers ─────────────────────────────────────────────────────────── */
 
   const clamp = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x));
